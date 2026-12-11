@@ -25,7 +25,7 @@ html, body {
 /* ================= HUD ================= */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 
-#gapPanel {
+#nearPanel {
   position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
   padding: 7px 16px; border-radius: 9px;
   font-size: 13px; letter-spacing: 2px; font-weight: 700;
@@ -36,15 +36,11 @@ html, body {
   backdrop-filter: blur(6px);
   white-space: nowrap;
 }
-#gapPanel.behind {
-  color: #ff8fae;
-  border-color: rgba(255, 51, 85, 0.5);
-  text-shadow: 0 0 8px rgba(255, 51, 85, 0.8);
-}
-#gapPanel.ahead {
-  color: #ffc400;
-  border-color: rgba(255, 196, 0, 0.5);
-  text-shadow: 0 0 8px rgba(255, 196, 0, 0.8);
+#nearPanel.pop { animation: nearPop 0.45s ease-out; }
+@keyframes nearPop {
+  0% { transform: translateX(-50%) scale(1); color: #ffffff; border-color: #ffffff; }
+  30% { transform: translateX(-50%) scale(1.25); }
+  100% { transform: translateX(-50%) scale(1); }
 }
 
 #lyricPanel {

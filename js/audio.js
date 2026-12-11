@@ -278,6 +278,25 @@ export class AudioEngine {
     this._env(587, 587, "sawtooth", 0.08, 0.4);
   }
 
+  whoosh() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const n = ctx.createBufferSource();
+    n.buffer = this.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.Q.value = 1.2;
+    f.frequency.setValueAtTime(300, t);
+    f.frequency.exponentialRampToValueAtTime(2600, t + 0.35);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.3, t + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    n.connect(f); f.connect(g); g.connect(this.sfxBus);
+    n.start(t, Math.random()); n.stop(t + 0.5);
+  }
+
   chime() {
     if (!this.ctx) return;
     const ctx = this.ctx;

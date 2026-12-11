@@ -105,6 +105,7 @@ export class Traffic {
     car.lane = lane;
     car.z = truckZ + zOffset + Math.random() * 60;
     car.x = lane + this.curveX(car.z);
+    car.nearDone = false;
     car.speed = car.kind === "semi" ? 15 + Math.random() * 6 : 17 + Math.random() * 15;
     car.active = true;
     car.group.visible = true;
@@ -112,9 +113,10 @@ export class Traffic {
     car.group.rotation.y = this.curveTheta(car.z);
   }
 
-  /** Returns true if a collision happened this frame. */
+  /** Returns { crashed, near } for this frame. */
   update(dt, truckZ, playerX, playerHalfLen = 2.7) {
     let crashed = false;
+    let near = 0;
     for (const car of this.cars) {
       if (!car.active) continue;
       car.z += car.speed * dt;
@@ -127,18 +129,23 @@ export class Traffic {
         this._spawn(car, truckZ, 380 + Math.random() * 160);
         continue;
       }
+      if (car.z < truckZ - 20) car.nearDone = false;
 
       // Collision check (AABB-ish)
       const dz = Math.abs(car.z - truckZ);
       const dx = Math.abs(car.x - playerX);
       if (dz < car.halfLen + playerHalfLen - 1.2 && dx < 1.95) {
         crashed = true;
+      } else if (!car.nearDone && dz < 4.5 && dx < 3.3) {
+        // Squeaked through without touching: near miss!
+        car.nearDone = true;
+        near++;
       }
 
       // Wheel spin
       for (const w of car.wheels) w.rotation.x += (car.speed / 0.4) * dt;
     }
-    return crashed;
+    return { crashed, near };
   }
 
   /** Random honk when the player is drafting close behind traffic. */
