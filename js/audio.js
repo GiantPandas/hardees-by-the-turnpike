@@ -9,6 +9,7 @@ export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.volume = 0.4; // half of the old 0.8 default
     this.tracks = [];        // decoded AudioBuffers (null on failure)
     this.trackNames = TRACK_FILES;
     this.current = null;     // { index, src, gain }
@@ -24,7 +25,7 @@ export class AudioEngine {
     const ctx = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
 
     this.master = ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.8;
+    this.master.gain.value = this.muted ? 0 : this.volume;
     this.master.connect(ctx.destination);
 
     this.musicBus = ctx.createGain();
@@ -360,6 +361,17 @@ export class AudioEngine {
 
   setMuted(m) {
     this.muted = m;
-    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
+    if (this.master) {
+      this.master.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, 0.05);
+    }
+  }
+
+  /** volume: 0..1 master level (applies immediately or on init) */
+  setVolume(v) {
+    this.volume = Math.min(1, Math.max(0, v));
+    if (this.master) {
+      this.master.gain.setTargetAtTime(
+        this.muted ? 0 : this.volume, this.ctx.currentTime, 0.05);
+    }
   }
 }

@@ -231,6 +231,17 @@ html, body {
 .controls b { color: var(--cyan); text-shadow: 0 0 6px rgba(0,229,255,.7); }
 .goal { font-size: 14px; color: #cbb8ff; margin-bottom: 22px; line-height: 1.6; }
 
+.volRow {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; margin-bottom: 16px;
+  font-size: 12px; letter-spacing: 3px; color: #9fdcff; font-weight: 700;
+}
+.volRow input[type="range"] { width: 220px; accent-color: var(--magenta); }
+#volVal {
+  color: var(--gold); min-width: 44px; text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
 .stats {
   font-size: 16px; color: #ffe9b0; line-height: 1.9; margin-bottom: 22px;
   text-shadow: 0 0 8px rgba(255,196,0,.4);

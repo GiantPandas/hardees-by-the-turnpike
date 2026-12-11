@@ -181,6 +181,13 @@ bindTouch("tRight", "right");
 bindTouch("tGas", "gas");
 bindTouch("tBrake", "brake");
 
+// Start-screen volume slider
+const volSlider = $("volSlider"), volVal = $("volVal");
+volSlider.addEventListener("input", () => {
+  audio.setVolume(volSlider.value / 100);
+  volVal.textContent = `${volSlider.value}%`;
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && S.mode === "playing") pauseGame();
 });
