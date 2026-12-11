@@ -82,7 +82,7 @@ export class BoostFX {
       const s = new THREE.Sprite(m);
       s.visible = false;
       scene.add(s);
-      this.flames.push({ sprite: s, life: 0, vy: 0, vx: 0, vz: 0 });
+      this.flames.push({ sprite: s, life: 0, maxLife: 1, vy: 0, vx: 0, vz: 0 });
     }
     this._spawnAcc = 0;
   }
@@ -130,51 +130,52 @@ export class BoostFX {
     const ez = truckPos.z + rz * 1.14 - fz * 0.6;
     const ey = 2.55;
 
-    // Plume streak trails from the stack, capped clear of the chase cam
+    // Fire streak stays at road level behind the bumper (capped clear of the cam)
     const len = 1.5 + Math.min(speed, 90) * 0.04;
-    this.plumeGroup.position.set(ex, ey, ez);
+    this.plumeGroup.position.set(truckPos.x - fx * 2.4, 0.7, truckPos.z - fz * 2.4);
     this.plumeGroup.rotation.y = yaw;
     this.plume.scale.y = len;
     this.plume.position.z = -(len / 2 + 0.4);
     this.plumeMat.opacity = glow * (0.75 + 0.25 * Math.sin(this.time * 47));
 
-    // Fire sparks: rise from the stack and lag into a comet tail
-    this._spawnAcc += dt * (glow > 0.4 ? 45 : 0);
+    // Smoke puffs: puff from the stack top, rise, expand and cool to gray
+    this._spawnAcc += dt * (glow > 0.4 ? 30 : 0);
     while (this._spawnAcc >= 1) {
       this._spawnAcc -= 1;
       const f = this.flames.find((p) => p.life <= 0);
       if (!f) break;
-      f.life = 0.9 + Math.random() * 0.5;
-      f.vy = 1.5 + Math.random() * 1.5;
-      f.vx = -fx * speed * 0.4 + rx * (Math.random() - 0.5) * 1.2;
-      f.vz = -fz * speed * 0.4 + rz * (Math.random() - 0.5) * 1.2;
+      f.life = 1.0 + Math.random() * 0.6;
+      f.maxLife = f.life;
+      f.vy = 1.2 + Math.random() * 1.2;
+      f.vx = -fx * speed * 0.35 + rx * (Math.random() - 0.5) * 1.0;
+      f.vz = -fz * speed * 0.35 + rz * (Math.random() - 0.5) * 1.0;
       f.sprite.visible = true;
       f.sprite.material.opacity = 1;
-      f.sprite.material.color.setRGB(1, 0.82, 0.47);
+      f.sprite.material.color.setRGB(1, 0.75, 0.45); // hot at birth
       f.sprite.position.set(
         ex + (Math.random() - 0.5) * 0.3,
         ey + Math.random() * 0.2,
         ez + (Math.random() - 0.5) * 0.3
       );
-      f.sprite.scale.setScalar(0.55 + Math.random() * 0.4);
+      f.sprite.scale.setScalar(0.45 + Math.random() * 0.25);
     }
 
     for (const f of this.flames) {
       if (f.life <= 0) continue;
       f.life -= dt;
-      const t = 1 - Math.max(f.life, 0) / 1.2;
+      const t = 1 - Math.max(f.life, 0) / f.maxLife;
       f.sprite.position.x += f.vx * dt;
       f.sprite.position.y += f.vy * dt;
       f.sprite.position.z += f.vz * dt;
-      f.sprite.scale.setScalar(Math.max(0.05, 0.8 - t * 0.6));
-      // cool from gold to ember-red as it dies
-      f.sprite.material.color.setRGB(
-        1, Math.max(0.12, 0.82 - t * 0.7), Math.max(0.02, 0.47 - t * 0.45));
-      // fade out near the camera so sparks never become white squares
+      f.sprite.scale.setScalar(0.45 + t * 1.3); // puffs expand as they rise
+      // cool from hot gold to gray smoke
+      f.sprite.material.color.setRGB(1 - t * 0.45, 0.75 - t * 0.2, 0.45 + t * 0.15);
+      // fade out near the camera so puffs never blob the lens
       const dCam = camera
         ? f.sprite.position.distanceTo(camera.position) / 9
         : 1;
-      f.sprite.material.opacity = Math.max(0, 1 - t) * Math.min(1, Math.max(0, dCam));
+      f.sprite.material.opacity =
+        Math.max(0, 1 - t * t) * Math.min(1, Math.max(0, dCam));
       if (f.life <= 0) f.sprite.visible = false;
     }
   }
