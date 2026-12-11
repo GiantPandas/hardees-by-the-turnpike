@@ -181,10 +181,10 @@ export class BoostFX {
       f.sprite.position.y += f.vy * dt;
       f.sprite.position.z += f.vz * dt;
       f.sprite.scale.setScalar(0.5 + t * 1.5); // puffs expand as they rise
-      // cool to gray smoke quickly so they never read as fireballs
-      const tc = Math.min(1, t * 3);
+      // cool fast: warm at the lip, near-black by t≈0.25 (oldest puffs)
+      const tc = Math.min(1, t * 4);
       f.sprite.material.color.setRGB(
-        0.95 - tc * 0.53, 0.62 - tc * 0.2, 0.38 + tc * 0.08);
+        0.95 - tc * 0.88, 0.62 - tc * 0.55, 0.38 - tc * 0.29);
       // hold opacity while darkening, fade only near the end
       const fade = Math.min(1, Math.max(0, (1 - t) / 0.6));
       // fade out near the camera so puffs never blob the lens
