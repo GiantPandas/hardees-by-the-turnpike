@@ -92,7 +92,8 @@ const S = {
   elapsed: 0,
   outOfFuelTimer: 0,
   nearMisses: 0,
-  timeScale: 1,
+  fovKick: 0,
+  rollKick: 0,
 };
 
 const input = { left: false, right: false, gas: false, brake: false };
@@ -202,7 +203,8 @@ function startGame() {
   traffic.reset(0);
   pickups.reset(0);
   S.nearMisses = 0;
-  S.timeScale = 1;
+  S.fovKick = 0;
+  S.rollKick = 0;
   lyricHUD.reset();
 
   hud.classList.remove("hidden");
@@ -252,9 +254,7 @@ const clock = new THREE.Clock();
 let menuAngle = 0;
 
 renderer.setAnimationLoop(() => {
-  const raw = Math.min(clock.getDelta(), 0.05);
-  const dt = raw * S.timeScale; // near-miss slow-mo
-  S.timeScale += (1 - S.timeScale) * Math.min(1, raw * 4);
+  const dt = Math.min(clock.getDelta(), 0.05);
 
   if (S.mode === "playing") {
     stepSimulation(dt);
@@ -309,8 +309,9 @@ function stepSimulation(dt) {
   // Truck pose: ride the road tangent, lean into curves, bank into steering
   const tg = truck.group;
   const th = world.curveTheta(S.z);
+  S.rollKick *= Math.exp(-6 * dt);
   tg.position.set(wx, 0, S.z);
-  tg.rotation.z = S.steer * 0.1 - th * 0.4;
+  tg.rotation.z = S.steer * 0.1 - th * 0.4 + S.rollKick;
   tg.rotation.y = th - S.steer * 0.055;
   const targetPitch = input.brake ? 0.03 : S.throttle ? -0.018 : 0;
   tg.rotation.x += (targetPitch - tg.rotation.x) * Math.min(1, dt * 6);
@@ -342,11 +343,18 @@ function stepSimulation(dt) {
     audio.crash();
     showToast("💥 WOAH — EASY ON THE BUMPER", 1400);
   }
-  if (res.near > 0) {
-    S.nearMisses += res.near;
-    S.score += 25 * res.near;
-    S.timeScale = 0.35; // slow-mo flash on the squeeze
-    S.shake = Math.max(S.shake, 0.25);
+  if (res.near.length > 0) {
+    for (const car of res.near) {
+      S.nearMisses++;
+      S.score += 25;
+      // Skim away from the truck you just squeezed past
+      const dir = wx > car.x ? 1 : -1;
+      S.x = THREE.MathUtils.clamp(S.x + dir * 0.6, -6.9, 6.9);
+      S.rollKick = dir * 0.14;
+    }
+    S.speed = Math.min(58, S.speed + 4); // carry momentum through the gap
+    S.fovKick = 9;
+    S.shake = Math.max(S.shake, 0.2);
     audio.whoosh();
     popNearPanel();
   }
@@ -402,7 +410,9 @@ function followCamera(dt) {
     camera.position.y += (Math.random() - 0.5) * S.shake * 0.4;
   }
   camera.lookAt(world.curveX(S.z + 14) + S.x * 0.7, 1.6, S.z + 14);
-  const targetFov = BASE_FOV + S.speed * 0.28 + (S.time < S.boostUntil ? 6 : 0);
+  const targetFov = BASE_FOV + S.speed * 0.28 +
+    (S.time < S.boostUntil ? 6 : 0) + S.fovKick;
+  S.fovKick *= Math.exp(-4 * dt);
   camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4);
   camera.updateProjectionMatrix();
 }

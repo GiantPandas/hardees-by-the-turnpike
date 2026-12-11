@@ -116,7 +116,7 @@ export class Traffic {
   /** Returns { crashed, near } for this frame. */
   update(dt, truckZ, playerX, playerHalfLen = 2.7) {
     let crashed = false;
-    let near = 0;
+    const near = [];
     for (const car of this.cars) {
       if (!car.active) continue;
       car.z += car.speed * dt;
@@ -139,7 +139,7 @@ export class Traffic {
       } else if (!car.nearDone && dz < 4.5 && dx < 3.3) {
         // Squeaked through without touching: near miss!
         car.nearDone = true;
-        near++;
+        near.push(car);
       }
 
       // Wheel spin

@@ -31,8 +31,9 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 - 🍪 biscuits +100 · 🍔 burgers +150 · ☕ coffee +200 **and a 3.5 s caffeine boost**
 - 🍪 **Biscuit rain** — at each verse break the sky drops biscuits & burgers
   across the highway: a 12 s grab-anything scoring frenzy
-- 💨 **Near misses** — squeeze past a truck with a meter to spare for a
-  slow-mo flash, a whoosh and +25. Traffic is a scoring opportunity,
+- 💨 **Near misses** — squeeze past a truck with a meter to spare and you
+  carry momentum through the gap: speed surge, FOV punch, a lateral skim
+  away from the bumper, a whoosh and +25. Traffic is a scoring opportunity,
   not just an obstacle
 - Weave through traffic; bumps cost speed (and pride).
 - The song drives the journey: each section of the lyrics unlocks at a mileage
