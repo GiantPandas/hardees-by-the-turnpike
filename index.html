@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Hardee's by the Turnpike — Neon Highway Drive</title>
+<link rel="stylesheet" href="css/style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="lyricPanel">
+    <div id="lyricTag">INTRO</div>
+    <div id="lyricLine"></div>
+  </div>
+  <div id="scorePanel">
+    <div id="score">0</div>
+    <div id="counts">🍪 <span id="cBiscuit">0</span> &nbsp; 🍔 <span id="cBurger">0</span> &nbsp; ☕ <span id="cCoffee">0</span> &nbsp; ⛽ <span id="cGas">0</span></div>
+  </div>
+  <div id="fuelWrap">
+    <div id="fuelLabel">TANK ON E</div>
+    <div id="fuelBar"><div id="fuelFill"></div></div>
+  </div>
+  <div id="drivePanel">
+    <div id="speed">0 <span>MPH</span></div>
+    <div id="distance">HARDEE'S — 2.5 MI</div>
+  </div>
+  <div id="toast"></div>
+  <div id="boostBadge" class="hidden">☕ CAFFEINE BOOST</div>
+</div>
+
+<!-- ============ TOUCH CONTROLS ============ -->
+<div id="touch" class="hidden">
+  <div class="tbtn" id="tLeft">◀</div>
+  <div class="tbtn" id="tGas">GAS</div>
+  <div class="tbtn" id="tBrake">▼</div>
+  <div class="tbtn" id="tRight">▶</div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<div id="overlay" class="overlay">
+  <div class="panel" id="startPanel">
+    <div class="kicker">A NEON HIGHWAY DRIVE, BASED ON THE SONG</div>
+    <h1>HARDEE'S<span>BY THE</span>TURNPIKE</h1>
+    <p class="introLyrics">
+      “Crank that truck up, let the tires sing,<br/>
+      Got a long road ahead and a tank on E.”
+    </p>
+    <div class="controls">
+      <div><b>◀ ▶</b> / <b>A D</b> — steer</div>
+      <div><b>▲</b> / <b>W</b> — gas &nbsp;·&nbsp; <b>▼</b> / <b>S</b> — brake</div>
+      <div><b>P</b> — pause &nbsp;·&nbsp; <b>M</b> — mute &nbsp;·&nbsp; <b>N</b> — remix</div>
+    </div>
+    <p class="goal">Grab biscuits, burgers &amp; coffee. Keep the tank above E.<br/>Hardee's is between here and Cleveland.</p>
+    <button id="startBtn">START ENGINE</button>
+  </div>
+
+  <div class="panel hidden" id="pausePanel">
+    <h2>PULLED OVER</h2>
+    <p class="introLyrics">“Five minutes, then we gotta roll.”</p>
+    <button id="resumeBtn">BACK ON THE ROAD</button>
+  </div>
+
+  <div class="panel hidden" id="winPanel">
+    <div class="kicker">FINAL CHORUS</div>
+    <h2 class="winTitle">HARDEE'S SAVED THE DAY<br/><span>— NOW WE'RE FEELING PROUD —</span></h2>
+    <p class="introLyrics" id="winLyrics"></p>
+    <div class="stats" id="winStats"></div>
+    <button id="againBtn">DRIVE AGAIN</button>
+  </div>
+
+  <div class="panel hidden" id="losePanel">
+    <div class="kicker">OUT OF FUEL</div>
+    <h2 class="loseTitle">TANK ON E…</h2>
+    <p class="introLyrics">“Gas station jerky nearly broke my heart.”</p>
+    <div class="stats" id="loseStats"></div>
+    <button id="retryBtn">START ER — TRY AGAIN</button>
+  </div>
+</div>
+
+<div id="hint" class="hidden">best played with sound on 🔊 — headphones recommended</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
