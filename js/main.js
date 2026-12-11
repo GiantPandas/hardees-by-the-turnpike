@@ -92,6 +92,7 @@ const S = {
   elapsed: 0,
   outOfFuelTimer: 0,
   nearMisses: 0,
+  boostStack: 0,
   fovKick: 0,
   rollKick: 0,
 };
@@ -203,6 +204,7 @@ function startGame() {
   traffic.reset(0);
   pickups.reset(0);
   S.nearMisses = 0;
+  S.boostStack = 0;
   S.fovKick = 0;
   S.rollKick = 0;
   lyricHUD.reset();
@@ -281,11 +283,12 @@ function stepSimulation(dt) {
   S.elapsed += dt;
 
   const boosted = S.time < S.boostUntil;
+  if (!boosted && S.boostStack) S.boostStack = 0;
   const outOfFuel = S.fuel <= 0;
 
   // Throttle / speed
   S.throttle = input.gas && !outOfFuel ? 1 : 0;
-  const maxSpeed = boosted ? 80 : 60;
+  const maxSpeed = boosted ? 80 + 8 * (S.boostStack - 1) : 60;
   if (outOfFuel) {
     S.speed = Math.max(0, S.speed - 9 * dt);
   } else if (input.brake) {
@@ -370,9 +373,10 @@ function stepSimulation(dt) {
     if (kind === "burger") { S.score += 150; }
     if (kind === "coffee") {
       S.score += 200;
-      // Chaining cups stacks the boost (+2s each) — no hard cap between them
+      // Chained cups stack BOOST SPEED, not duration
       const chained = S.time < S.boostUntil;
-      S.boostUntil = Math.max(S.boostUntil, S.time + 3.5) + (chained ? 2 : 0);
+      S.boostStack = chained ? Math.min(S.boostStack + 1, 3) : 1;
+      S.boostUntil = S.time + 3.5;
       elBoost.classList.remove("hidden");
       audio.boostSfx();
       if (!chained) showToast("☕ COFFEE KEEPING YOU BREATHING", 1600);
@@ -402,18 +406,20 @@ function stepSimulation(dt) {
 }
 
 function followCamera(dt) {
+  // Feed-forward lead cancels the lerp lag so the truck keeps its distance
+  // at any speed (pure lerp trails by speed/gain, which read as "pulling away")
   const camTarget = new THREE.Vector3(
     world.curveX(S.z) + S.x * 0.55,
     4.6 + S.speed * 0.012,
-    S.z - 8.8
+    S.z - 8.2 + S.speed / 8
   );
-  camera.position.lerp(camTarget, Math.min(1, dt * 5));
+  camera.position.lerp(camTarget, Math.min(1, dt * 8));
   if (S.shake > 0.01) {
     camera.position.x += (Math.random() - 0.5) * S.shake * 0.5;
     camera.position.y += (Math.random() - 0.5) * S.shake * 0.4;
   }
   camera.lookAt(world.curveX(S.z + 14) + S.x * 0.7, 1.6, S.z + 14);
-  const targetFov = BASE_FOV + S.speed * 0.22 +
+  const targetFov = BASE_FOV + S.speed * 0.18 +
     (S.time < S.boostUntil ? 5 : 0) + S.fovKick;
   S.fovKick *= Math.exp(-4 * dt);
   camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4);
@@ -433,6 +439,11 @@ function updateHUD(boosted) {
   elFuel.classList.toggle("low", S.fuel <= 20);
   elFuelLabel.textContent = S.fuel <= 20 ? "TANK ON E ⚠" : "TANK";
   elBoost.classList.toggle("hidden", !boosted);
+  if (boosted && S.boostStack > 1) {
+    elBoost.textContent = `☕ CAFFEINE BOOST ×${S.boostStack}`;
+  } else {
+    elBoost.textContent = "☕ CAFFEINE BOOST";
+  }
 
   // Near-miss counter
   $("nearPanel").textContent =
