@@ -50,7 +50,8 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 
 - **Winding curved highway** — the ribbon road bends with sine-wave curvature, the
   truck leans into the turns, and traffic/pickups/signs all follow the centerline
-- Synthwave sky shader, striped retro sun, stars, mountain silhouettes
+- Synthwave sky shader, striped retro sun, stars, wide mountain silhouettes
+- Distant **Cleveland skyline** with lit windows + rotating wind farm on the horizon
 - Glowing grid ground, neon-edged 4-lane highway, neon **arch gates**, palm & light-pole fields
 - Overhead gantries + roadside billboards quoting the lyrics (regenerated as you drive)
 - Detailed pickup truck: chrome bumpers, roll bar, exhaust stack, spot headlights,

@@ -110,6 +110,28 @@ function buildPalmGeometry() {
   return mergeGeometries(parts);
 }
 
+/* Lit-window facade for the distant Cleveland skyline */
+function makeCityTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0c0916";
+  g.fillRect(0, 0, 128, 256);
+  for (let y = 8; y < 248; y += 12) {
+    for (let x = 6; x < 120; x += 10) {
+      const r = Math.random();
+      g.fillStyle = r < 0.26 ? "#ffb45e"
+        : r < 0.38 ? "#66d9ff"
+        : r < 0.5 ? "#241a3a"
+        : "#151024";
+      g.fillRect(x, y, 6, 7);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export class World {
   constructor(scene, destZ) {
     this.scene = scene;
@@ -129,6 +151,7 @@ export class World {
 
     this._buildSky();
     this._buildWindfarm();
+    this._buildCity();
     this._buildGround();
     this._buildRoad();
     this._buildRoadside();
@@ -237,7 +260,7 @@ export class World {
 
   _buildSky() {
     const sky = new THREE.Mesh(
-      new THREE.SphereGeometry(1500, 24, 16),
+      new THREE.SphereGeometry(2200, 24, 16),
       new THREE.ShaderMaterial({
         side: THREE.BackSide,
         depthWrite: false,
@@ -307,7 +330,7 @@ export class World {
     for (let i = 0; i < N; i++) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(Math.random() * 0.95);
-      const r = 1400;
+      const r = 2000;
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       pos[i * 3 + 1] = Math.abs(r * Math.cos(phi)) + 20;
       pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -322,21 +345,33 @@ export class World {
     );
     this.follow.add(stars);
 
-    // Distant mountain silhouettes
+    // Distant mountain silhouettes — wide span so curves don't slide them off
     const mtnMat = new THREE.MeshBasicMaterial({ color: 0x140a26, fog: false });
     const wireMat = new THREE.MeshBasicMaterial({ color: 0x3a1160, wireframe: true, fog: false });
     const defs = [
-      [-750, 1250, 420, 190, mtnMat],
-      [-280, 1320, 300, 130, mtnMat],
-      [320, 1280, 360, 160, wireMat],
-      [780, 1220, 460, 210, mtnMat],
+      [-1500, 1350, 520, 230],
+      [-900, 1280, 420, 190],
+      [-350, 1320, 340, 150],
+      [350, 1280, 380, 170],
+      [900, 1350, 460, 210],
+      [1500, 1400, 560, 250],
     ];
-    for (const [x, z, r, hgt, mat] of defs) {
-      const m = new THREE.Mesh(new THREE.ConeGeometry(r, hgt, 5), mat);
+    const wireOn = new Set([2, 3]);
+    defs.forEach(([x, z, r, hgt], i) => {
+      const rot = Math.random() * Math.PI;
+      // solid body so every pyramid reads filled
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, hgt, 5), mtnMat);
       m.position.set(x, hgt * 0.32, z);
-      m.rotation.y = Math.random() * Math.PI;
+      m.rotation.y = rot;
       this.follow.add(m);
-    }
+      if (wireOn.has(i)) {
+        // synthwave wireframe accent over the solid body
+        const w = new THREE.Mesh(new THREE.ConeGeometry(r * 1.003, hgt * 1.003, 5), wireMat);
+        w.position.copy(m.position);
+        w.rotation.y = rot;
+        this.follow.add(w);
+      }
+    });
   }
 
   /* ================= distant wind farm ================= */
@@ -348,8 +383,10 @@ export class World {
     const lightMat = new THREE.MeshBasicMaterial({ color: 0xff3355, fog: false });
 
     const defs = [
-      [-620, 1050, 95], [-450, 1000, 80], [-300, 1080, 100],
-      [-80, 1100, 105], [250, 1020, 88], [420, 1060, 96], [600, 990, 78],
+      [-1150, 1080, 92], [-820, 1010, 80], [-520, 1090, 100],
+      [-220, 1110, 105], [80, 1040, 86], [380, 1090, 96],
+      [700, 1010, 78], [1000, 1080, 90], [1300, 1120, 102],
+      [-1400, 1120, 98],
     ];
     for (const [x, z, h] of defs) {
       const g = new THREE.Group();
@@ -393,6 +430,31 @@ export class World {
         phase: Math.random() * 6,
       });
     }
+  }
+
+  /* ================= Cleveland skyline in the distance ================= */
+
+  _buildCity() {
+    const mat = new THREE.MeshBasicMaterial({ map: makeCityTexture(), fog: false });
+    const spireMat = new THREE.MeshBasicMaterial({ color: 0x1a1130, fog: false });
+    this.city = new THREE.Group();
+    let x = -1500;
+    while (x < 1500) {
+      const w = 40 + Math.random() * 70;
+      const h = 60 + Math.random() * 180;
+      const z = 1480 + Math.random() * 80;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 40), mat);
+      b.position.set(x + w / 2, h / 2, z);
+      this.city.add(b);
+      if (Math.random() < 0.3) {
+        const a = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.5, 2.5, h * 0.3, 4), spireMat);
+        a.position.set(x + w / 2, h + h * 0.15, z);
+        this.city.add(a);
+      }
+      x += w + 10 + Math.random() * 40;
+    }
+    this.follow.add(this.city);
   }
 
   /* ================= glowing grid ground ================= */
