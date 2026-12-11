@@ -88,13 +88,17 @@ export class BoostFX {
   }
 
   _newLine(anywhere) {
-    const ang = Math.random() * Math.PI * 2;
-    const r = 2.5 + Math.random() * 7;
+    const a = Math.random() * Math.PI * 2;
+    const r = 0.55 + Math.random() * 0.45;
+    let ux = Math.cos(a) * r;
+    let uy = Math.sin(a) * r * 0.8;
+    let uz = 0.3 + Math.random() * 0.25;
+    const n = Math.hypot(ux, uy, uz);
+    ux /= n; uy /= n; uz /= n;
     return {
-      x: Math.cos(ang) * r,
-      y: 0.4 + Math.random() * 5,
-      z: anywhere ? -Math.random() * 120 : -(110 + Math.random() * 30),
+      ux, uy, uz,
       len: 4 + Math.random() * 8,
+      s: anywhere ? Math.random() * 220 : Math.random() * 12,
     };
   }
 
@@ -102,23 +106,31 @@ export class BoostFX {
   update(dt, truckPos, yaw, speed, glow, camera) {
     this.time += dt;
 
-    // Speed lines stream backward through camera space:
-    // radial streaks from the vanishing point, aligned with the view
+    // Speed lines: camera-space warp streaks radiating from an anchor
+    // ABOVE the horizon, flowing outward past the camera
     this.linesGroup.position.copy(camera.position);
     this.linesGroup.quaternion.copy(camera.quaternion);
     const flow = speed * 1.8 + 25;
-    const sl = 0.6 + speed * 0.02; // streak length scales with speed
+    const sl0 = 0.6 + speed * 0.02; // streak length scales with speed
+    const AX = 0, AY = 14, AZ = -80;
     for (let i = 0; i < this.lineSeed.length; i++) {
       const L = this.lineSeed[i];
-      L.z += flow * dt;
-      if (L.z > 8) Object.assign(L, this._newLine(false));
+      L.s += flow * dt;
+      let pz = AZ + L.uz * L.s;
+      if (pz > 10) {
+        Object.assign(L, this._newLine(false));
+        pz = AZ + L.uz * L.s;
+      }
+      const px = AX + L.ux * L.s;
+      const py = AY + L.uy * L.s;
+      const sl = L.len * sl0;
       const o = i * 6;
-      this.linePos[o] = L.x;
-      this.linePos[o + 1] = L.y;
-      this.linePos[o + 2] = L.z;
-      this.linePos[o + 3] = L.x;
-      this.linePos[o + 4] = L.y;
-      this.linePos[o + 5] = L.z + L.len * sl;
+      this.linePos[o] = px;
+      this.linePos[o + 1] = py;
+      this.linePos[o + 2] = pz;
+      this.linePos[o + 3] = px + L.ux * sl;
+      this.linePos[o + 4] = py + L.uy * sl;
+      this.linePos[o + 5] = pz + L.uz * sl;
     }
     this.lines.geometry.attributes.position.needsUpdate = true;
     this.lineMat.opacity = glow * 0.9;
