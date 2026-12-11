@@ -2,6 +2,9 @@
 const LOCAL_KEY = "turnpike.lb.local";
 const NAME_KEY = "turnpike.lb.name";
 const ENDPOINT_KEY = "turnpike.lb.endpoint";
+// Public shared backend, baked in so every player syncs automatically.
+// The start-screen box overrides it (empty box = local-only).
+const DEFAULT_LB = "https://turnpike-leaderboard.tigerjohnson.workers.dev";
 
 export function lbName() {
   return localStorage.getItem(NAME_KEY) || "DRIVER";
@@ -11,11 +14,13 @@ export function setLbName(n) {
   localStorage.setItem(NAME_KEY, n);
 }
 
-/** Online endpoint: ?lb=<url> wins once and is remembered; else stored value. */
+/** Online endpoint: ?lb=<url> wins once and is remembered; else the stored
+ *  value, else the built-in default. An empty stored value means local-only. */
 export function lbEndpoint() {
   const q = new URLSearchParams(location.search).get("lb");
   if (q) localStorage.setItem(ENDPOINT_KEY, q);
-  return localStorage.getItem(ENDPOINT_KEY) || "";
+  const stored = localStorage.getItem(ENDPOINT_KEY);
+  return stored !== null ? stored : DEFAULT_LB;
 }
 
 /** Save the endpoint from the start-screen input box. */

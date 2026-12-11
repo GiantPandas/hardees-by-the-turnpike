@@ -48,13 +48,14 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 
 ## Leaderboard
 
-Top-10 runs (name-tagged) show on the start and results screens. Without any
-backend it's saved locally in your browser. For a **shared online board**, the
-repo includes a free single-file Cloudflare Worker + KV store in `server/` —
-deploy it (two commands, see `server/README.md`), then open the game once with
-`?lb=<worker url>`; the board chip flips to **LIVE** and polls every 10s.
-Any backend implementing `GET /` (ranked JSON list) and `POST /` (entry) works
-too.
+Top-10 runs (name-tagged) show on the start and results screens. The public
+shared backend is **built in by default** — every player syncs automatically
+and the board polls every 10s (chip reads `LIVE`). The start-screen box
+overrides it: paste another worker URL, or clear the box for local-only.
+The backend itself is a free single-file Cloudflare Worker + KV in `server/`;
+redeploy yours with `wrangler deploy` and change `DEFAULT_LB` in
+`js/leaderboard.js` if you fork. Any backend implementing `GET /` (ranked
+JSON list) and `POST /` (entry) works via `?lb=` too.
 
 ## Scene features
 

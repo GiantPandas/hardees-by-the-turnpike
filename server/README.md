@@ -19,11 +19,12 @@ wrangler deploy
 
 ## Point the game at it
 
-Two ways, same effect:
+Two ways to override the built-in backend:
 
-1. **Easy:** open the game, paste your worker URL into the
-   "online sync URL" box under the leaderboard on the start screen. Done.
-2. **Or:** open the game once with the URL as a query param:
+1. **Easy:** open the game, paste a different worker URL into the
+   "online sync URL" box under the leaderboard on the start screen
+   (clear the box = local-only). Done.
+2. **Or:** open the game once with a URL as a query param:
 
 ```
 https://giantpandas.github.io/hardees-by-the-turnpike/?lb=https://turnpike-leaderboard.<your-subdomain>.workers.dev
