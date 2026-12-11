@@ -223,6 +223,14 @@ for (const el of [nameInput, lbUrlInput]) {
   });
 }
 
+function fmtTime(t) {
+  if (typeof t !== "number" || !isFinite(t)) return "—";
+  if (t < 60) return `${t.toFixed(1)}s`;
+  const m = Math.floor(t / 60);
+  const s = t - m * 60;
+  return `${m}:${s < 10 ? "0" : ""}${s.toFixed(1)}`;
+}
+
 function renderBoards(list, chip, cls) {
   for (const ol of document.querySelectorAll(".boardList")) {
     ol.textContent = "";
@@ -234,10 +242,13 @@ function renderBoards(list, chip, cls) {
       const nm = document.createElement("span");
       nm.className = "nm";
       nm.textContent = e.name || "DRIVER";
+      const tm = document.createElement("span");
+      tm.className = "tm";
+      tm.textContent = fmtTime(e.time);
       const sc = document.createElement("span");
       sc.className = "sc";
       sc.textContent = e.score;
-      li.append(rk, nm, sc);
+      li.append(rk, nm, tm, sc);
       ol.appendChild(li);
     });
   }
@@ -365,7 +376,7 @@ function winGame() {
 function loseGame() {
   S.mode = "over";
   $("loseStats").innerHTML =
-    `Score: <b style="color:#ffc400">${S.score}</b> &nbsp;·&nbsp; Distance: ${(S.z / 1609).toFixed(2)} mi of ${ (DEST_Z / 1609).toFixed(1) } mi<br/>` +
+    `Score: <b style="color:#ffc400">${S.score}</b> &nbsp;·&nbsp; Time: ${fmtTime(S.elapsed)} &nbsp;·&nbsp; Distance: ${(S.z / 1609).toFixed(2)} mi of ${ (DEST_Z / 1609).toFixed(1) } mi<br/>` +
     `🍪 ${S.counts.biscuit} &nbsp; 🍔 ${S.counts.burger} &nbsp; ☕ ${S.counts.coffee} &nbsp; ⛽ ${S.counts.gas}`;
   recordRun();
   showPanel("losePanel");
