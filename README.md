@@ -46,6 +46,16 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
   crossing it fires confetti, a fanfare and a big banner, then a cinematic
   orbit while the truck parks nose-in at the Hardee's lot — then the results
 
+## Leaderboard
+
+Top-10 runs (name-tagged) show on the start and results screens. Without any
+backend it's saved locally in your browser. For a **shared online board**, the
+repo includes a free single-file Cloudflare Worker + KV store in `server/` —
+deploy it (two commands, see `server/README.md`), then open the game once with
+`?lb=<worker url>`; the board chip flips to **LIVE** and polls every 10s.
+Any backend implementing `GET /` (ranked JSON list) and `POST /` (entry) works
+too.
+
 ## Scene features
 
 - **Winding curved highway** — the ribbon road bends with sine-wave curvature, the

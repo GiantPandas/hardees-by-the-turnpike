@@ -12,6 +12,10 @@ import { Pickups } from "./pickups.js";
 import { BoostFX } from "./fx.js";
 import { AudioEngine } from "./audio.js";
 import { LyricHUD } from "./lyrics.js";
+import {
+  lbName, setLbName, lbEndpoint, localTop, saveLocal,
+  fetchRemote, submitRemote,
+} from "./leaderboard.js";
 
 /* ================= constants ================= */
 const params = new URLSearchParams(location.search);
@@ -188,6 +192,76 @@ volSlider.addEventListener("input", () => {
   volVal.textContent = `${volSlider.value}%`;
 });
 
+// Leaderboard: driver name, board rendering, online polling
+const nameInput = $("driverName");
+nameInput.value = lbName();
+nameInput.addEventListener("change", () => {
+  setLbName(nameInput.value.trim().slice(0, 12) || "DRIVER");
+  refreshBoards();
+});
+
+function renderBoards(list, chip, cls) {
+  for (const ol of document.querySelectorAll(".boardList")) {
+    ol.textContent = "";
+    list.forEach((e, i) => {
+      const li = document.createElement("li");
+      const rk = document.createElement("span");
+      rk.className = "rk";
+      rk.textContent = i + 1;
+      const nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = e.name || "DRIVER";
+      const sc = document.createElement("span");
+      sc.className = "sc";
+      sc.textContent = e.score;
+      li.append(rk, nm, sc);
+      ol.appendChild(li);
+    });
+  }
+  for (const chipEl of document.querySelectorAll(".boardChip")) {
+    chipEl.textContent = chip;
+    chipEl.className = `boardChip ${cls}`;
+  }
+}
+
+async function refreshBoards() {
+  let list = localTop().slice(0, 10);
+  let chip = "LOCAL";
+  let cls = "local";
+  if (lbEndpoint()) {
+    chip = "LIVE";
+    cls = "live";
+    try {
+      const remote = await fetchRemote();
+      if (remote && remote.length) list = remote.slice(0, 10);
+    } catch {
+      chip = "OFFLINE";
+      cls = "offline";
+    }
+  }
+  renderBoards(list, chip, cls);
+}
+refreshBoards();
+setInterval(refreshBoards, 10000); // updates online while you sit on the menu
+
+function recordRun() {
+  const entry = {
+    name: lbName(),
+    score: S.score,
+    time: +S.elapsed.toFixed(1),
+    misses: S.nearMisses,
+    date: Date.now(),
+  };
+  saveLocal(entry);
+  submitRemote(entry).catch(() => {});
+  refreshBoards();
+  for (const n of document.querySelectorAll(".submitNote")) {
+    n.textContent = lbEndpoint()
+      ? "Score submitted to the online leaderboard."
+      : "Saved locally — add ?lb=<worker url> to sync online (see server/README.md).";
+  }
+}
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && S.mode === "playing") pauseGame();
 });
@@ -261,6 +335,7 @@ function winGame() {
   $("winStats").innerHTML = stats.join("<br/>");
   $("winLyrics").innerHTML =
     "“Some folks got landmarks. Some folks got signs.<br/>We got a Hardee's and a whole lotta highway miles.”";
+  recordRun();
   setTimeout(() => showPanel("winPanel"), 900);
 }
 
@@ -269,6 +344,7 @@ function loseGame() {
   $("loseStats").innerHTML =
     `Score: <b style="color:#ffc400">${S.score}</b> &nbsp;·&nbsp; Distance: ${(S.z / 1609).toFixed(2)} mi of ${ (DEST_Z / 1609).toFixed(1) } mi<br/>` +
     `🍪 ${S.counts.biscuit} &nbsp; 🍔 ${S.counts.burger} &nbsp; ☕ ${S.counts.coffee} &nbsp; ⛽ ${S.counts.gas}`;
+  recordRun();
   showPanel("losePanel");
 }
 

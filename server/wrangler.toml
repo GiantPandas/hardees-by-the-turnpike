@@ -1,0 +1,7 @@
+name = "turnpike-leaderboard"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "LEADERBOARD"
+id = "REPLACE_AFTER_KV_NAMESPACE_CREATE"
