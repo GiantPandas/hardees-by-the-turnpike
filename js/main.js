@@ -134,10 +134,19 @@ function showPanel(name) {
 }
 function hideOverlay() {
   overlay.classList.add("gone");
+  // drop focus from any input so driving keys work immediately
+  const el = document.activeElement;
+  if (el && el.blur) el.blur();
 }
 
 /* ================= input ================= */
+const isTyping = () => {
+  const el = document.activeElement;
+  return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"));
+};
+
 window.addEventListener("keydown", (e) => {
+  if (isTyping()) return; // let the name/URL boxes have their keys
   switch (e.code) {
     case "ArrowLeft": case "KeyA": input.left = true; e.preventDefault(); break;
     case "ArrowRight": case "KeyD": input.right = true; e.preventDefault(); break;
@@ -159,6 +168,7 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("keyup", (e) => {
+  if (isTyping()) return;
   switch (e.code) {
     case "ArrowLeft": case "KeyA": input.left = false; break;
     case "ArrowRight": case "KeyD": input.right = false; break;
@@ -206,6 +216,12 @@ lbUrlInput.addEventListener("change", () => {
   setLbEndpoint(lbUrlInput.value.trim());
   refreshBoards();
 });
+for (const el of [nameInput, lbUrlInput]) {
+  el.addEventListener("focus", () => {
+    input.left = input.right = input.gas = input.brake = false;
+    S.steer = 0;
+  });
+}
 
 function renderBoards(list, chip, cls) {
   for (const ol of document.querySelectorAll(".boardList")) {
