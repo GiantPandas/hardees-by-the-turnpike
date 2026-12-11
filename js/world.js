@@ -114,6 +114,7 @@ export class World {
   constructor(scene, destZ) {
     this.scene = scene;
     this.destZ = destZ;
+    this.time = 0;
     this.group = new THREE.Group();
     scene.add(this.group);
 
@@ -127,6 +128,7 @@ export class World {
       Math.atan((roadCurveX(z + 2, destZ) - roadCurveX(z - 2, destZ)) / 4);
 
     this._buildSky();
+    this._buildWindfarm();
     this._buildGround();
     this._buildRoad();
     this._buildRoadside();
@@ -334,6 +336,62 @@ export class World {
       m.position.set(x, hgt * 0.32, z);
       m.rotation.y = Math.random() * Math.PI;
       this.follow.add(m);
+    }
+  }
+
+  /* ================= distant wind farm ================= */
+
+  _buildWindfarm() {
+    this.turbines = [];
+    const towerMat = new THREE.MeshBasicMaterial({ color: 0x1a1130, fog: false });
+    const bladeMat = new THREE.MeshBasicMaterial({ color: 0x241636, fog: false });
+    const lightMat = new THREE.MeshBasicMaterial({ color: 0xff3355, fog: false });
+
+    const defs = [
+      [-620, 1050, 95], [-450, 1000, 80], [-300, 1080, 100],
+      [-80, 1100, 105], [250, 1020, 88], [420, 1060, 96], [600, 990, 78],
+    ];
+    for (const [x, z, h] of defs) {
+      const g = new THREE.Group();
+
+      const tower = new THREE.Mesh(
+        new THREE.CylinderGeometry(h * 0.012, h * 0.028, h, 6), towerMat);
+      tower.position.y = h / 2;
+      g.add(tower);
+
+      const nacelle = new THREE.Mesh(
+        new THREE.BoxGeometry(h * 0.05, h * 0.04, h * 0.09), towerMat);
+      nacelle.position.y = h;
+      g.add(nacelle);
+
+      // blinking aircraft-warning light
+      const light = new THREE.Mesh(
+        new THREE.SphereGeometry(h * 0.014, 6, 5), lightMat);
+      light.position.set(0, h + h * 0.035, 0);
+      g.add(light);
+
+      // three-blade rotor facing the road
+      const rotor = new THREE.Group();
+      rotor.position.set(0, h, h * 0.05);
+      for (let i = 0; i < 3; i++) {
+        const arm = new THREE.Group();
+        const blade = new THREE.Mesh(
+          new THREE.BoxGeometry(h * 0.022, h * 0.42, h * 0.008), bladeMat);
+        blade.position.y = h * 0.21;
+        arm.add(blade);
+        arm.rotation.z = (i / 3) * Math.PI * 2;
+        rotor.add(arm);
+      }
+      g.add(rotor);
+
+      g.position.set(x, 0, z);
+      this.follow.add(g);
+      this.turbines.push({
+        rotor,
+        light,
+        speed: 0.12 + Math.random() * 0.14,
+        phase: Math.random() * 6,
+      });
     }
   }
 
@@ -768,6 +826,14 @@ export class World {
       p.sprite.material.opacity = Math.max(0, Math.min(1, p.life));
       if (p.life <= 0) p.sprite.visible = false;
     }
+
+    // Wind farm: slow rotor spin + blinking nacelle lights
+    for (const tb of this.turbines) {
+      tb.rotor.rotation.z += tb.speed * dt;
+      const blink = Math.sin(this.time * 1.6 + tb.phase) > 0.55;
+      tb.light.visible = blink;
+    }
+    this.time += dt;
 
     // Rebuild the winding road ribbon around the truck
     for (const rb of this._ribbons) this._updateRibbon(rb, truckZ);
