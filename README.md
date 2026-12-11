@@ -34,8 +34,9 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
   across the highway: chain them for a breakneck stretch
 - 💨 **Near misses** — squeeze past a truck with a meter to spare and you
   carry momentum through the gap: speed surge, FOV punch, a lean away from
-  the bumper, a whoosh and +25. Streaks stack additively like coffee,
-  raising the speed ceiling (+4 m/s each); a bump wipes the streak
+  the bumper, a whoosh and +25. Each miss **permanently raises your top
+  speed** (+4 m/s) for the rest of the run — until you crash and drop back
+  to default
 - Weave through traffic; bumps cost speed (and pride).
 - The song drives the journey: each section of the lyrics unlocks at a mileage
   milestone (Intro → Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus → Outro),

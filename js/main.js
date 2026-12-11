@@ -94,8 +94,7 @@ const S = {
   elapsed: 0,
   outOfFuelTimer: 0,
   nearMisses: 0,
-  missStack: 0,
-  missUntil: 0,
+  topBonus: 0, // permanent top-speed raise from near misses (wiped on crash)
   boostStack: 0,
   boostGlow: 0,
   fovKick: 0,
@@ -210,8 +209,7 @@ function startGame() {
   traffic.reset(0);
   pickups.reset(0);
   S.nearMisses = 0;
-  S.missStack = 0;
-  S.missUntil = 0;
+  S.topBonus = 0;
   S.boostStack = 0;
   S.fovKick = 0;
   S.rollKick = 0;
@@ -312,18 +310,12 @@ function stepSimulation(dt) {
 
   const boosted = S.time < S.boostUntil;
   if (!boosted && S.boostStack) S.boostStack = 0;
-  // Near-miss streak decays one stack per 1.5s after a 6s lull
-  if (S.time > S.missUntil && S.missStack > 0) {
-    S.missStack--;
-    S.missUntil = S.time + 1.5;
-  }
   const outOfFuel = S.fuel <= 0;
 
   // Throttle / speed
   S.throttle = input.gas && !outOfFuel ? 1 : 0;
-  // Coffee stacks and near-miss streaks both raise the ceiling, uncapped
-  const maxSpeed = (boosted ? 80 + 8 * (S.boostStack - 1) : 60) +
-    4 * S.missStack;
+  // Coffee stacks raise the ceiling while boosted; near-miss bonus is permanent
+  const maxSpeed = (boosted ? 80 + 8 * (S.boostStack - 1) : 60) + S.topBonus;
   if (outOfFuel) {
     S.speed = Math.max(0, S.speed - 9 * dt);
   } else if (input.brake) {
@@ -393,7 +385,7 @@ function stepSimulation(dt) {
     S.speed *= 0.35;
     S.shake = 1;
     S.invulnUntil = S.time + 1.6;
-    S.missStack = 0; // a bump wipes the streak
+    S.topBonus = 0; // a bump resets top speed to default
     audio.crash();
     showToast("💥 WOAH — EASY ON THE BUMPER", 1400);
   }
@@ -405,10 +397,8 @@ function stepSimulation(dt) {
       const dir = wx > car.x ? 1 : -1;
       S.rollKick = dir * 0.1;
     }
-    // Additive, exactly like coffee stacking: instant surge never clamped,
-    // and the streak raises the speed ceiling
-    S.missStack += res.near.length;
-    S.missUntil = S.time + 6;
+    // Additive and permanent: the ceiling stays raised until you crash
+    S.topBonus += 4 * res.near.length;
     S.speed += 4 * res.near.length;
     S.fovKick = 9;
     S.shake = Math.max(S.shake, 0.2);
@@ -549,11 +539,11 @@ function updateHUD(boosted) {
     elBoost.textContent = "☕ CAFFEINE BOOST";
   }
 
-  // Near-miss counter
+  // Near-miss counter + permanent top-speed bonus
   $("nearPanel").textContent =
     S.nearMisses > 0
       ? `NEAR MISS ×${S.nearMisses}` +
-        (S.missStack > 1 ? ` · STREAK ×${S.missStack}` : "")
+        (S.topBonus > 0 ? ` · TOP +${S.topBonus}` : "")
       : "NEAR MISS — SQUEEZE THE TRAFFIC";
 }
 
