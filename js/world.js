@@ -73,6 +73,22 @@ const signMat = (tex) =>
     color: new THREE.Color(1.5, 1.5, 1.5), // push neon past the bloom threshold
   });
 
+/* Checkered finish-line strip */
+function makeCheckerTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 64;
+  const g = c.getContext("2d");
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 2; j++) {
+      g.fillStyle = (i + j) % 2 ? "#140420" : "#f4f0ff";
+      g.fillRect(i * 32, j * 32, 32, 32);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /* ---------- palm geometry (merged, instanced) ---------- */
 function buildPalmGeometry() {
   const parts = [];
@@ -118,6 +134,101 @@ export class World {
     this._buildGantries();
     this._buildBillboards();
     this._buildHardees();
+    this._buildFinish();
+  }
+
+  /* ================= the finish line ================= */
+
+  _buildFinish() {
+    const fz = this.destZ;
+    const g = new THREE.Group();
+
+    // Checkered strip across the road
+    const strip = new THREE.Mesh(
+      new THREE.PlaneGeometry(ROAD_W + 2, 4),
+      new THREE.MeshBasicMaterial({ map: makeCheckerTexture(), toneMapped: false })
+    );
+    strip.rotation.x = -Math.PI / 2;
+    strip.position.set(0, 0.02, fz);
+    g.add(strip);
+
+    // Neon pylons
+    const pylonMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(1.4, 0.25, 1.2), toneMapped: false,
+    });
+    this._finishPylons = [];
+    for (const x of [-(ROAD_W / 2 + 1), ROAD_W / 2 + 1]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 9, 10), pylonMat);
+      p.position.set(x, 4.5, fz);
+      g.add(p);
+      this._finishPylons.push(p);
+    }
+
+    // Overhead banner facing the driver
+    const bannerTex = makeTextTexture({
+      text: "THE FINISH",
+      sub: "HARDEE'S — BETWEEN HERE & CLEVELAND",
+      fg: "#ffc400", glow: "#ff2bd6",
+      font: '900 120px "Arial Black", Arial, sans-serif',
+    });
+    const banner = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W + 2, 3.4), signMat(bannerTex));
+    banner.position.set(0, 8.6, fz);
+    banner.rotation.y = Math.PI;
+    g.add(banner);
+
+    // Sky pillars of light
+    this._finishPillars = [];
+    for (const x of [-(ROAD_W / 2 + 1), ROAD_W / 2 + 1]) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0.2, 1.3, 1.4), toneMapped: false,
+        transparent: true, opacity: 0.8,
+      });
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 40, 0.5), mat);
+      pl.position.set(x, 20, fz);
+      g.add(pl);
+      this._finishPillars.push(mat);
+    }
+
+    g.visible = false;
+    this.group.add(g);
+    this.finishGate = g;
+    this._flashT = 0;
+
+    // Confetti pool for the crossing burst
+    this.confetti = [];
+    for (let i = 0; i < 48; i++) {
+      const m = new THREE.SpriteMaterial({
+        color: 0xffffff, transparent: true,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const s = new THREE.Sprite(m);
+      s.visible = false;
+      this.scene.add(s);
+      this.confetti.push({ sprite: s, vx: 0, vy: 0, vz: 0, life: 0 });
+    }
+  }
+
+  finishFlash() {
+    this._flashT = 1.4;
+  }
+
+  confettiBurst(x, z) {
+    const cols = [0xff2bd6, 0x00e5ff, 0xffc400, 0x7dffce, 0xff3355];
+    for (const p of this.confetti) {
+      p.life = 1.2 + Math.random() * 0.9;
+      p.sprite.visible = true;
+      p.sprite.material.color.setHex(cols[(Math.random() * cols.length) | 0]);
+      p.sprite.material.opacity = 1;
+      p.sprite.position.set(
+        x + (Math.random() - 0.5) * 4,
+        1 + Math.random() * 4,
+        z + (Math.random() - 0.5) * 4
+      );
+      p.vx = (Math.random() - 0.5) * 9;
+      p.vy = 5 + Math.random() * 8;
+      p.vz = (Math.random() - 0.5) * 7;
+      p.sprite.scale.setScalar(0.22 + Math.random() * 0.3);
+    }
   }
 
   /* ================= sky / sun / stars / mountains ================= */
@@ -633,10 +744,30 @@ export class World {
 
   /* ================= per-frame update ================= */
 
-  update(truckZ, camPos) {
+  update(truckZ, camPos, dt = 0.016) {
     this.grid.position.set(camPos.x, -0.06, truckZ + 400);
     this.gridUniforms.uCam.value.copy(camPos);
     this.follow.position.copy(camPos);
+
+    // Finish gate: appears on approach, flashes on crossing
+    this.finishGate.visible = truckZ > this.destZ - 520;
+    if (this._flashT > 0) {
+      this._flashT -= dt;
+      const w = 0.5 + 0.5 * Math.sin(this._flashT * 22);
+      for (const m of this._finishPillars) {
+        m.color.setRGB(0.2 + 1.4 * w, 1.3 + 0.4 * w, 1.4 + 0.3 * w);
+      }
+    }
+    for (const p of this.confetti) {
+      if (p.life <= 0) continue;
+      p.life -= dt;
+      p.vy -= 9.8 * dt;
+      p.sprite.position.x += p.vx * dt;
+      p.sprite.position.y += p.vy * dt;
+      p.sprite.position.z += p.vz * dt;
+      p.sprite.material.opacity = Math.max(0, Math.min(1, p.life));
+      if (p.life <= 0) p.sprite.visible = false;
+    }
 
     // Rebuild the winding road ribbon around the truck
     for (const rb of this._ribbons) this._updateRibbon(rb, truckZ);
@@ -748,5 +879,11 @@ export class World {
     }
     this._placeBillboards();
     this.hardees.visible = false;
+    this.finishGate.visible = false;
+    this._flashT = 0;
+    for (const p of this.confetti) {
+      p.life = 0;
+      p.sprite.visible = false;
+    }
   }
 }

@@ -33,14 +33,17 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 - ☕ **Coffee rain** — at each verse break coffee cups fall from the sky
   across the highway: chain them for a breakneck stretch
 - 💨 **Near misses** — squeeze past a truck with a meter to spare and you
-  carry momentum through the gap: speed surge, FOV punch, a lateral skim
-  away from the bumper, a whoosh and +25. Traffic is a scoring opportunity,
+  carry momentum through the gap: speed surge, FOV punch, a lean away from
+  the bumper, a whoosh and +25. Traffic is a scoring opportunity,
   not just an obstacle
 - Weave through traffic; bumps cost speed (and pride).
 - The song drives the journey: each section of the lyrics unlocks at a mileage
   milestone (Intro → Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus → Outro),
   shown in the lyric panel and on the roadside neon signs.
 - At 2.5 miles the exit appears… and **Hardee's is between here and Cleveland.**
+- 🏁 **The finish** — a checkered gate with light pillars marks the line;
+  crossing it fires confetti, a fanfare and a big banner, then a cinematic
+  orbit while the truck parks nose-in at the Hardee's lot — then the results
 
 ## Scene features
 

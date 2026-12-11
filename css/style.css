@@ -43,6 +43,17 @@ html, body {
   100% { transform: translateX(-50%) scale(1); }
 }
 
+#finishBanner {
+  position: absolute; top: 26%; left: 50%; transform: translateX(-50%) scale(0.8);
+  font-size: 56px; font-weight: 900; letter-spacing: 6px;
+  color: #ffc400;
+  text-shadow: 0 0 24px rgba(255, 196, 0, 0.9), 0 0 60px rgba(255, 43, 214, 0.6);
+  opacity: 0;
+  transition: opacity 0.4s, transform 0.4s;
+  white-space: nowrap;
+}
+#finishBanner.show { opacity: 1; transform: translateX(-50%) scale(1.12); }
+
 #lyricPanel {
   position: absolute; top: 18px; left: 18px;
   max-width: 420px;

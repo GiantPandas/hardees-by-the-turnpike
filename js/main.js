@@ -5,7 +5,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-import { World } from "./world.js";
+import { World, ROAD_W } from "./world.js";
 import { buildTruck } from "./vehicle.js";
 import { Traffic } from "./traffic.js";
 import { Pickups } from "./pickups.js";
@@ -95,6 +95,7 @@ const S = {
   boostStack: 0,
   fovKick: 0,
   rollKick: 0,
+  finishT: 0,
 };
 
 const input = { left: false, right: false, gas: false, brake: false };
@@ -207,10 +208,21 @@ function startGame() {
   S.boostStack = 0;
   S.fovKick = 0;
   S.rollKick = 0;
+  S.finishT = 0;
+  hideFinishBanner();
   lyricHUD.reset();
 
   hud.classList.remove("hidden");
   hideOverlay();
+}
+
+function showFinishBanner() {
+  const b = $("finishBanner");
+  b.textContent = "🏁 THE FINISH 🏁";
+  b.classList.add("show");
+}
+function hideFinishBanner() {
+  $("finishBanner").classList.remove("show");
 }
 
 function pauseGame() {
@@ -265,14 +277,19 @@ renderer.setAnimationLoop(() => {
     menuAngle += dt * 0.22;
     camera.position.set(Math.sin(menuAngle) * 10, 3.6, Math.cos(menuAngle) * 10);
     camera.lookAt(0, 1.2, 0);
-    world.update(0, camera.position);
-  } else if (S.mode === "win" || S.mode === "over") {
+    world.update(0, camera.position, dt);
+  } else if (S.mode === "finish") {
+    stepFinish(dt);
+  } else if (S.mode === "win") {
+    // Parked at the lot; hold the cinematic camera behind the panel
+    world.update(S.z, camera.position, dt);
+  } else if (S.mode === "over") {
     // Coast to a stop behind the overlay
     S.speed = Math.max(0, S.speed - 18 * dt);
     S.z += S.speed * dt;
     truck.group.position.set(world.curveX(S.z) + S.x, 0, S.z);
     followCamera(dt);
-    world.update(S.z, camera.position);
+    world.update(S.z, camera.position, dt);
   }
 
   composer.render();
@@ -394,15 +411,65 @@ function stepSimulation(dt) {
 
   // World + camera + lyrics + HUD
   followCamera(dt);
-  world.update(S.z, camera.position);
+  world.update(S.z, camera.position, dt);
   lyricHUD.update(dt, S.z);
   updateHUD(boosted);
 
   // Audio
   audio.updateEngine(S.speed, S.throttle, true);
 
-  // Win condition
-  if (S.z >= DEST_Z) winGame();
+  // Finish condition → cinematic sequence
+  if (S.z >= DEST_Z) {
+    S.mode = "finish";
+    S.finishT = 0;
+    world.finishFlash();
+    world.confettiBurst(wx, S.z);
+    audio.fanfare();
+    audio.horn();
+    showFinishBanner();
+  }
+}
+
+/* The finish-line cinematic: glide into the lot, park nose-in,
+   camera orbits low while the confetti settles, then results. */
+function stepFinish(dt) {
+  S.finishT += dt;
+  const t = S.finishT;
+
+  // Scripted glide into the Hardee's lot
+  const tx = -(ROAD_W / 2 + 11) - world.curveX(S.z);
+  S.x += (tx - S.x) * Math.min(1, dt * 2.2);
+  S.speed = Math.max(0, S.speed - 30 * dt);
+  S.z = Math.min(S.z + S.speed * dt, DEST_Z + 4);
+  const tg = truck.group;
+  tg.position.set(world.curveX(S.z) + S.x, 0, S.z);
+  tg.rotation.y += (-Math.PI / 2 - tg.rotation.y) * Math.min(1, dt * 2);
+  tg.rotation.z *= Math.exp(-4 * dt);
+  tg.rotation.x *= Math.exp(-4 * dt);
+
+  // Low cinematic orbit: start behind the truck, arc slowly to behind-right,
+  // so the gate and Hardee's stay in frame the whole time
+  const ang = Math.PI - 0.7 + t * 0.35;
+  const rad = Math.max(6.5, 9.5 - t * 1.1);
+  camera.position.set(
+    tg.position.x + Math.sin(ang) * rad,
+    2.0 + t * 0.5,
+    tg.position.z + Math.cos(ang) * rad
+  );
+  camera.lookAt(tg.position.x, 1.5, tg.position.z);
+  camera.fov += (50 - camera.fov) * Math.min(1, dt * 2);
+  camera.updateProjectionMatrix();
+
+  world.update(S.z, camera.position, dt);
+  traffic.update(dt, S.z, tg.position.x); // keep the highway alive
+  lyricHUD.update(dt, S.z);
+  audio.updateEngine(Math.max(0, S.speed - 6), 0, t < 2.2);
+
+  if (t > 3.4) {
+    S.speed = 0;
+    hideFinishBanner();
+    winGame();
+  }
 }
 
 function followCamera(dt) {
@@ -493,7 +560,16 @@ if (params.has("inspect")) {
   const which = params.get("inspect");
   if (which === "curve") S.z = 900;
   if (which === "hardees") S.z = 3900;
-  if (which === "horizon") {
+  if (which === "finish") {
+    S.z = DEST_Z - 45;
+    S.speed = 60;
+    S.mode = "finish";
+    S.finishT = 0.2;
+    hud.classList.remove("hidden");
+    world.finishFlash();
+    world.confettiBurst(world.curveX(S.z), S.z);
+    showFinishBanner();
+  } else if (which === "horizon") {
     camera.position.set(0, 4.6, S.z - 8.8);
     camera.lookAt(0, 40, S.z + 500);
   } else if (which === "chase") {

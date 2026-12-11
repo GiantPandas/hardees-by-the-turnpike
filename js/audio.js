@@ -297,6 +297,34 @@ export class AudioEngine {
     n.start(t, Math.random()); n.stop(t + 0.5);
   }
 
+  fanfare() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const t = t0 + i * 0.12;
+      const o = ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      o.connect(g); g.connect(this.sfxBus);
+      o.start(t); o.stop(t + 0.55);
+    });
+    const t = t0 + 0.55;
+    [523.25, 659.25, 783.99].forEach((f) => {
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+      o.connect(g); g.connect(this.sfxBus);
+      o.start(t); o.stop(t + 1.25);
+    });
+  }
+
   chime() {
     if (!this.ctx) return;
     const ctx = this.ctx;
