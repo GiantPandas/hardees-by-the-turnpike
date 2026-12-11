@@ -2,10 +2,16 @@
 
 A playable 3D neon-highway driving game built with **three.js**, based entirely on the
 lyrics in [`HardeesByTheTurnpikeLyrics.txt`](HardeesByTheTurnpikeLyrics.txt).
-Everything — visuals, music, and sound effects — is generated procedurally in the
-browser. No assets, no build step.
+Everything — visuals and sound effects — is generated procedurally in the
+browser; the soundtrack is the two remix songs included in this repo.
 
-## Run it
+## Play it
+
+**▶ Live on GitHub Pages:** <https://giantpandas.github.io/hardees-by-the-turnpike/>
+
+Click **START ENGINE** (that click also unlocks the audio).
+
+## Run it locally
 
 Any static server works (needed for ES modules):
 
