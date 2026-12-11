@@ -67,9 +67,9 @@ lyricHUD.onSection = (sec) => {
   if (sec.tag === "VERSE 2" || sec.tag === "BRIDGE" || sec.tag === "FINAL CHORUS") {
     setTimeout(() => {
       if (S.mode !== "playing") return;
-      pickups.biscuitRain(S.z);
+      pickups.coffeeRain(S.z);
       audio.chime();
-      showToast("🍪 BISCUIT RAIN — GRAB 'EM ALL", 2200);
+      showToast("☕ COFFEE RAIN — CHAIN THE CUPS", 2200);
     }, 2500);
   }
 };
@@ -285,17 +285,18 @@ function stepSimulation(dt) {
 
   // Throttle / speed
   S.throttle = input.gas && !outOfFuel ? 1 : 0;
-  const maxSpeed = boosted ? 58 : 46;
+  const maxSpeed = boosted ? 80 : 60;
   if (outOfFuel) {
     S.speed = Math.max(0, S.speed - 9 * dt);
   } else if (input.brake) {
-    S.speed = Math.max(6, S.speed - 28 * dt);
-  } else if (input.gas) {
-    S.speed = Math.min(maxSpeed, S.speed + 15 * dt);
-  } else if (S.speed < 20) {
+    S.speed = Math.max(8, S.speed - 30 * dt);
+  } else if (input.gas || (boosted && S.speed < maxSpeed)) {
+    // Boost pulls you up to speed even without the throttle held
+    S.speed = Math.min(maxSpeed, S.speed + (boosted ? 20 : 15) * dt);
+  } else if (S.speed < 26) {
     S.speed += 7 * dt; // auto-cruise
   } else {
-    S.speed = Math.max(20, S.speed - 3 * dt);
+    S.speed = Math.max(26, S.speed - 3 * dt);
   }
 
   // Steering — screen-space: the chase cam looks down +Z, so screen-right is world -X
@@ -322,7 +323,9 @@ function stepSimulation(dt) {
 
   // Fuel
   if (!outOfFuel) {
-    S.fuel -= (0.5 + S.throttle * 0.72 + (boosted ? 0.5 : 0)) * dt;
+    // Faster driving burns more tank
+    S.fuel -= (0.45 + S.throttle * 0.62 + (boosted ? 0.5 : 0)) *
+      (0.85 + S.speed * 0.008) * dt;
     if (S.fuel <= 20) audio.lowFuelBeep();
     if (S.fuel <= 0) {
       S.fuel = 0;
@@ -347,10 +350,9 @@ function stepSimulation(dt) {
     for (const car of res.near) {
       S.nearMisses++;
       S.score += 25;
-      // Skim away from the truck you just squeezed past
+      // Lean away from the bumper you just squeezed past (no position shunt)
       const dir = wx > car.x ? 1 : -1;
-      S.x = THREE.MathUtils.clamp(S.x + dir * 0.6, -6.9, 6.9);
-      S.rollKick = dir * 0.14;
+      S.rollKick = dir * 0.1;
     }
     S.speed = Math.min(58, S.speed + 4); // carry momentum through the gap
     S.fovKick = 9;
@@ -368,11 +370,12 @@ function stepSimulation(dt) {
     if (kind === "burger") { S.score += 150; }
     if (kind === "coffee") {
       S.score += 200;
-      S.boostUntil = S.time + 3.5;
+      // Chaining cups stacks the boost (+2s each) — no hard cap between them
+      const chained = S.time < S.boostUntil;
+      S.boostUntil = Math.max(S.boostUntil, S.time + 3.5) + (chained ? 2 : 0);
       elBoost.classList.remove("hidden");
       audio.boostSfx();
-      showToast("☕ COFFEE KEEPING YOU BREATHING", 1600);
-      setTimeout(() => elBoost.classList.add("hidden"), 3400);
+      if (!chained) showToast("☕ COFFEE KEEPING YOU BREATHING", 1600);
     }
     if (kind === "gas") {
       S.score += 50;
@@ -410,8 +413,8 @@ function followCamera(dt) {
     camera.position.y += (Math.random() - 0.5) * S.shake * 0.4;
   }
   camera.lookAt(world.curveX(S.z + 14) + S.x * 0.7, 1.6, S.z + 14);
-  const targetFov = BASE_FOV + S.speed * 0.28 +
-    (S.time < S.boostUntil ? 6 : 0) + S.fovKick;
+  const targetFov = BASE_FOV + S.speed * 0.22 +
+    (S.time < S.boostUntil ? 5 : 0) + S.fovKick;
   S.fovKick *= Math.exp(-4 * dt);
   camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4);
   camera.updateProjectionMatrix();

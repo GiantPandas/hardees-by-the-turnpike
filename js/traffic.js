@@ -106,7 +106,7 @@ export class Traffic {
     car.z = truckZ + zOffset + Math.random() * 60;
     car.x = lane + this.curveX(car.z);
     car.nearDone = false;
-    car.speed = car.kind === "semi" ? 15 + Math.random() * 6 : 17 + Math.random() * 15;
+    car.speed = car.kind === "semi" ? 16 + Math.random() * 8 : 20 + Math.random() * 16;
     car.active = true;
     car.group.visible = true;
     car.group.position.set(car.x, 0, car.z);

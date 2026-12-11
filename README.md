@@ -28,9 +28,10 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 - **Steer** ◀ ▶ or A/D · **Gas** ▲/W · **Brake** ▼/S · **Pause** P/Esc · **Mute** M · **Remix** N
 - Touch buttons appear automatically on coarse-pointer devices.
 - The tank starts **on E** — grab ⛽ gas cans or the engine dies on the shoulder.
-- 🍪 biscuits +100 · 🍔 burgers +150 · ☕ coffee +200 **and a 3.5 s caffeine boost**
-- 🍪 **Biscuit rain** — at each verse break the sky drops biscuits & burgers
-  across the highway: a 12 s grab-anything scoring frenzy
+- 🍪 biscuits +100 · 🍔 burgers +150 · ☕ coffee +200 and a caffeine boost —
+  chain cups to stack +2s each, and boost speed blows way past cruise
+- ☕ **Coffee rain** — at each verse break coffee cups fall from the sky
+  across the highway: chain them for a breakneck stretch
 - 💨 **Near misses** — squeeze past a truck with a meter to spare and you
   carry momentum through the gap: speed surge, FOV punch, a lateral skim
   away from the bumper, a whoosh and +25. Traffic is a scoring opportunity,

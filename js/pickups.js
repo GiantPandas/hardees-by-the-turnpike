@@ -174,7 +174,7 @@ export class Pickups {
     this._rainUntil = 0;
   }
 
-  biscuitRain(truckZ) {
+  coffeeRain(truckZ) {
     this._rainUntil = this.time + 12;
     this._rainNext = this.time;
     this._rainZ = truckZ;
@@ -183,7 +183,7 @@ export class Pickups {
   _spawnRain() {
     const it = this.rain.find((x) => !x.active);
     if (!it) return;
-    it.kind = Math.random() < 0.6 ? "biscuit" : "burger";
+    it.kind = Math.random() < 0.75 ? "coffee" : "burger";
     if (it.itemKind !== it.kind) {
       it.group.remove(it.item);
       it.item = buildItem(it.kind);
