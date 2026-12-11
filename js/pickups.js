@@ -206,6 +206,13 @@ export class Pickups {
     this.time += dt;
     const collected = [];
 
+    // Swept z-window: at boost speeds a frame can cover more than the
+    // pickup radius, so compare against the whole travelled span
+    const prevZ = this._prevZ === undefined ? truckZ : this._prevZ;
+    this._prevZ = truckZ;
+    const zLo = Math.min(prevZ, truckZ) - 2.1;
+    const zHi = Math.max(prevZ, truckZ) + 2.1;
+
     // Biscuit rain event
     if (this.time < this._rainUntil && this.time > this._rainNext) {
       this._rainNext = this.time + 0.3;
@@ -222,9 +229,8 @@ export class Pickups {
       it.group.position.set(it.x, it.y, it.z);
       it.group.scale.setScalar(1 + Math.sin(this.time * 5 + it.phase) * 0.1);
 
-      const dz = Math.abs(it.z - truckZ);
       const dx = Math.abs(it.x - playerX);
-      if (dz < 2.1 && dx < 1.7 && it.y < 2.6) {
+      if (it.z >= zLo && it.z <= zHi && dx < 1.7 && it.y < 2.6) {
         it.active = false;
         it.group.visible = false;
         collected.push(it.kind);
@@ -249,9 +255,8 @@ export class Pickups {
       it.item.position.y = 1.05 + Math.sin(this.time * 2.2 + it.phase) * 0.14;
       it.ring.scale.setScalar(1 + Math.sin(this.time * 3 + it.phase) * 0.12);
 
-      const dz = Math.abs(it.z - truckZ);
       const dx = Math.abs(it.x - playerX);
-      if (dz < 2.1 && dx < 1.7) {
+      if (it.z >= zLo && it.z <= zHi && dx < 1.7) {
         it.active = false;
         it.group.visible = false;
         collected.push(it.kind);

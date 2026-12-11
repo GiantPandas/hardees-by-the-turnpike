@@ -373,9 +373,9 @@ function stepSimulation(dt) {
     if (kind === "burger") { S.score += 150; }
     if (kind === "coffee") {
       S.score += 200;
-      // Chained cups stack BOOST SPEED, not duration
+      // Chained cups stack BOOST SPEED, uncapped
       const chained = S.time < S.boostUntil;
-      S.boostStack = chained ? Math.min(S.boostStack + 1, 3) : 1;
+      S.boostStack = chained ? S.boostStack + 1 : 1;
       S.boostUntil = S.time + 3.5;
       elBoost.classList.remove("hidden");
       audio.boostSfx();
@@ -419,7 +419,7 @@ function followCamera(dt) {
     camera.position.y += (Math.random() - 0.5) * S.shake * 0.4;
   }
   camera.lookAt(world.curveX(S.z + 14) + S.x * 0.7, 1.6, S.z + 14);
-  const targetFov = BASE_FOV + S.speed * 0.18 +
+  const targetFov = BASE_FOV + Math.min(S.speed, 140) * 0.18 +
     (S.time < S.boostUntil ? 5 : 0) + S.fovKick;
   S.fovKick *= Math.exp(-4 * dt);
   camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4);

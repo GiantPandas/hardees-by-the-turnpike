@@ -117,6 +117,13 @@ export class Traffic {
   update(dt, truckZ, playerX, playerHalfLen = 2.7) {
     let crashed = false;
     const near = [];
+
+    // Swept z-span so fast frames can't tunnel past cars
+    const prevZ = this._prevZ === undefined ? truckZ : this._prevZ;
+    this._prevZ = truckZ;
+    const zLo = Math.min(prevZ, truckZ);
+    const zHi = Math.max(prevZ, truckZ);
+
     for (const car of this.cars) {
       if (!car.active) continue;
       car.z += car.speed * dt;
@@ -131,12 +138,13 @@ export class Traffic {
       }
       if (car.z < truckZ - 20) car.nearDone = false;
 
-      // Collision check (AABB-ish)
-      const dz = Math.abs(car.z - truckZ);
+      // Collision + near-miss checks over the whole travelled span
       const dx = Math.abs(car.x - playerX);
-      if (dz < car.halfLen + playerHalfLen - 1.2 && dx < 1.95) {
+      const crashT = car.halfLen + playerHalfLen - 1.2;
+      if (car.z >= zLo - crashT && car.z <= zHi + crashT && dx < 1.95) {
         crashed = true;
-      } else if (!car.nearDone && dz < 4.5 && dx < 3.3) {
+      } else if (!car.nearDone &&
+                 car.z >= zLo - 4.5 && car.z <= zHi + 4.5 && dx < 3.3) {
         // Squeaked through without touching: near miss!
         car.nearDone = true;
         near.push(car);

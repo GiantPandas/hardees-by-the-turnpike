@@ -29,7 +29,7 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 - Touch buttons appear automatically on coarse-pointer devices.
 - The tank starts **on E** — grab ⛽ gas cans or the engine dies on the shoulder.
 - 🍪 biscuits +100 · 🍔 burgers +150 · ☕ coffee +200 and a caffeine boost —
-  chain cups to stack top speed (+8 m/s each, ×3 max), far past cruise
+  chain cups to stack top speed (+8 m/s each, uncapped), far past cruise
 - ☕ **Coffee rain** — at each verse break coffee cups fall from the sky
   across the highway: chain them for a breakneck stretch
 - 💨 **Near misses** — squeeze past a truck with a meter to spare and you
