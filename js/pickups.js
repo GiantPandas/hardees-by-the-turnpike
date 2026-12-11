@@ -94,6 +94,31 @@ export class Pickups {
       this.items.push({ group: g, item, ring, kind, x: 0, z: 0, active: false, phase: Math.random() * 6 });
     }
 
+    // Biscuit-rain pool (falls from the sky during verse breaks)
+    this.rain = [];
+    this._rainUntil = 0;
+    this._rainNext = 0;
+    this._rainZ = 0;
+    for (let i = 0; i < 8; i++) {
+      const g = new THREE.Group();
+      const item = buildItem("biscuit");
+      item.position.y = 1.05;
+      g.add(item);
+      const ring = new THREE.Mesh(
+        ringGeo,
+        new THREE.MeshBasicMaterial({ color: KIND_COLORS.biscuit, toneMapped: false })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.25;
+      g.add(ring);
+      g.visible = false;
+      scene.add(g);
+      this.rain.push({
+        group: g, item, ring, kind: "biscuit", itemKind: "biscuit",
+        x: 0, z: 0, y: 0, vy: 0, active: false, phase: Math.random() * 6,
+      });
+    }
+
     // Particle burst pool
     this.bursts = [];
     const burstMat = new THREE.SpriteMaterial({
@@ -142,12 +167,73 @@ export class Pickups {
     }
     for (let i = 0; i < 6; i++) this._spawn(this.items[i], truckZ + 160 + i * 70);
     this._nextSpawnZ = truckZ + 640;
+    for (const it of this.rain) {
+      it.active = false;
+      it.group.visible = false;
+    }
+    this._rainUntil = 0;
+  }
+
+  biscuitRain(truckZ) {
+    this._rainUntil = this.time + 12;
+    this._rainNext = this.time;
+    this._rainZ = truckZ;
+  }
+
+  _spawnRain() {
+    const it = this.rain.find((x) => !x.active);
+    if (!it) return;
+    it.kind = Math.random() < 0.6 ? "biscuit" : "burger";
+    if (it.itemKind !== it.kind) {
+      it.group.remove(it.item);
+      it.item = buildItem(it.kind);
+      it.item.position.y = 1.05;
+      it.group.add(it.item);
+      it.itemKind = it.kind;
+    }
+    it.ring.material.color.setHex(KIND_COLORS[it.kind]);
+    it.x = LANES[(Math.random() * LANES.length) | 0] + this.curveX(this._rainZ + 120);
+    it.z = this._rainZ + 60 + Math.random() * 260;
+    it.y = 14 + Math.random() * 6;
+    it.vy = -6 - Math.random() * 4;
+    it.active = true;
+    it.group.visible = true;
+    it.group.position.set(it.x, it.y, it.z);
   }
 
   /** Returns collected kinds this frame. */
   update(dt, truckZ, playerX, maxZ) {
     this.time += dt;
     const collected = [];
+
+    // Biscuit rain event
+    if (this.time < this._rainUntil && this.time > this._rainNext) {
+      this._rainNext = this.time + 0.3;
+      this._rainZ = truckZ;
+      this._spawnRain();
+    }
+
+    for (const it of this.rain) {
+      if (!it.active) continue;
+      it.vy = Math.max(it.vy - 6 * dt, -16);
+      it.y += it.vy * dt;
+      if (it.y <= 0) { it.y = 0; it.vy = 0; }
+      it.item.rotation.y += dt * 4;
+      it.group.position.set(it.x, it.y, it.z);
+      it.group.scale.setScalar(1 + Math.sin(this.time * 5 + it.phase) * 0.1);
+
+      const dz = Math.abs(it.z - truckZ);
+      const dx = Math.abs(it.x - playerX);
+      if (dz < 2.1 && dx < 1.7 && it.y < 2.6) {
+        it.active = false;
+        it.group.visible = false;
+        collected.push(it.kind);
+        this._burst(it.x, it.z, KIND_COLORS[it.kind]);
+      } else if (it.z < truckZ - 60) {
+        it.active = false;
+        it.group.visible = false;
+      }
+    }
 
     // Distance-based spawning keeps pickups flowing at a steady rate
     if (truckZ + 380 > this._nextSpawnZ) {

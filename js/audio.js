@@ -308,12 +308,6 @@ export class AudioEngine {
     this._env(480, 1920, "sine", 0.08, 0.5);
   }
 
-  nitro() {
-    if (!this.ctx) return;
-    this._env(200, 1400, "sawtooth", 0.16, 0.6);
-    this._env(400, 2400, "sine", 0.08, 0.5);
-  }
-
   suspend() { if (this.ctx && this.ctx.state === "running") this.ctx.suspend(); }
   resume() { if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); }
 

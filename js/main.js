@@ -9,7 +9,6 @@ import { World } from "./world.js";
 import { buildTruck } from "./vehicle.js";
 import { Traffic } from "./traffic.js";
 import { Pickups } from "./pickups.js";
-import { Pads } from "./pads.js";
 import { Rival } from "./rival.js";
 import { AudioEngine } from "./audio.js";
 import { LyricHUD } from "./lyrics.js";
@@ -59,7 +58,6 @@ const truck = buildTruck();
 scene.add(truck.group);
 const traffic = new Traffic(scene, 12, world.curveX, world.curveTheta);
 const pickups = new Pickups(scene, 14, world.curveX);
-const pads = new Pads(scene, 6, world.curveX);
 const rival = new Rival(scene, world.curveX, world.curveTheta, DEST_Z);
 const audio = new AudioEngine();
 const lyricHUD = new LyricHUD(DEST_Z);
@@ -67,6 +65,15 @@ const lyricHUD = new LyricHUD(DEST_Z);
 lyricHUD.onSection = (sec) => {
   if (sec.toast) showToast(sec.toast);
   audio.chime();
+  // Verse breaks drop biscuits from the sky
+  if (sec.tag === "VERSE 2" || sec.tag === "BRIDGE" || sec.tag === "FINAL CHORUS") {
+    setTimeout(() => {
+      if (S.mode !== "playing") return;
+      pickups.biscuitRain(S.z);
+      audio.chime();
+      showToast("🍪 BISCUIT RAIN — GRAB 'EM ALL", 2200);
+    }, 2500);
+  }
 };
 
 /* ================= game state ================= */
@@ -195,7 +202,6 @@ function startGame() {
   world.reset();
   traffic.reset(0);
   pickups.reset(0);
-  pads.reset(0);
   rival.reset();
   S.rivalArrived = false;
   lyricHUD.reset();
@@ -364,15 +370,6 @@ function stepSimulation(dt) {
     audio.pickup(kind);
   }
 
-  // Nitro pads
-  const pad = pads.update(dt, S.z, wx);
-  if (pad) {
-    S.boostUntil = Math.max(S.boostUntil, S.time + 2.2);
-    S.score += 25;
-    audio.nitro();
-    showToast("💨 NITRO PADS!", 1200);
-  }
-
   // Buddy truck race
   const justArrived = rival.update(dt, S.z, S.speed);
   if (justArrived && !S.rivalArrived) {
@@ -516,7 +513,8 @@ if (params.has("inspect")) {
     rival.z = S.z + 18;
     rival.lane = -3;
     rival.group.position.set(world.curveX(rival.z) + rival.lane, 0, rival.z);
-    pads.update(0.016, S.z, world.curveX(S.z));
+    pickups.biscuitRain(S.z);
+    for (let i = 0; i < 8; i++) pickups.update(0.3, S.z, world.curveX(S.z));
   }
 }
 

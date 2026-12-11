@@ -3,6 +3,11 @@ import * as THREE from "three";
 import { buildTruck } from "./vehicle.js";
 import { ROAD_W } from "./world.js";
 
+const smoothstep = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
 export class Rival {
   constructor(scene, curveX, curveTheta, destZ) {
     this.curveX = curveX;
@@ -20,6 +25,7 @@ export class Rival {
 
     this.z = -10;
     this.lane = 4;
+    this.speed = 30;
     this.t = 0;
     this.arrived = false;
     this.group.visible = false;
@@ -29,6 +35,7 @@ export class Rival {
   reset() {
     this.z = -10;
     this.lane = 4;
+    this.speed = 30;
     this.t = 0;
     this.arrived = false;
     this.group.visible = true;
@@ -41,11 +48,15 @@ export class Rival {
     let justArrived = false;
 
     if (!this.arrived) {
-      // Rubber-band toward the player, plus its own slow/fast rhythm
-      const gap = playerZ - this.z;
-      const rhythm = 26 + Math.sin(this.t * 0.35) * 4 + Math.sin(this.t * 0.11) * 3;
-      const speed = THREE.MathUtils.clamp(rhythm + gap * 0.02, 16, 50);
-      this.z += speed * dt;
+      // Stay in view: the buddy holds a 20-140m lead the whole race and
+      // eases toward side-by-side for a sprint to the exit
+      const endFade = 1 - smoothstep(this.destZ - 400, this.destZ - 60, this.z);
+      const desired = (80 + Math.sin(this.t * 0.05) * 60) * endFade;
+      const lead = this.z - playerZ;
+      const err = desired - lead;
+      this.speed = THREE.MathUtils.clamp(
+        playerSpeed + err * 0.25 + Math.sin(this.t * 0.3) * 2 + 1, 12, 70);
+      this.z += this.speed * dt;
 
       // Weave across the highway like a buddy who needs the window seat
       const weave =
@@ -56,6 +67,7 @@ export class Rival {
 
       if (this.z >= this.destZ) {
         this.arrived = true;
+        this.speed = 0;
         justArrived = true;
       }
     } else {
@@ -66,7 +78,7 @@ export class Rival {
     const x = this.curveX(this.z) + this.lane;
     this.group.position.set(x, 0, this.z);
     this.group.rotation.y = this.curveTheta(this.z);
-    for (const w of this.wheels) w.rotation.x += ((this.arrived ? 0 : 30) / 0.46) * dt;
+    for (const w of this.wheels) w.rotation.x += (this.speed / 0.46) * dt;
     return justArrived;
   }
 
