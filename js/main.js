@@ -14,7 +14,7 @@ import { LyricHUD } from "./lyrics.js";
 
 /* ================= constants ================= */
 const params = new URLSearchParams(location.search);
-const DEST_Z = 4000;            // Hardee's is this many meters away
+const DEST_Z = 6000;            // Hardee's is this many meters away (1.5× the old 4000)
 const MPH = 2.237;
 const BASE_FOV = 62;
 
@@ -583,7 +583,7 @@ if (params.has("inspect")) {
   hideOverlay();
   const which = params.get("inspect");
   if (which === "curve") S.z = 900;
-  if (which === "hardees") S.z = 3900;
+  if (which === "hardees") S.z = 5900;
   if (which === "finish") {
     S.z = DEST_Z - 45;
     S.speed = 60;

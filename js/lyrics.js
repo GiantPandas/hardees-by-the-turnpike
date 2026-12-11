@@ -13,7 +13,7 @@ export const SONG_SECTIONS = [
     ],
   },
   {
-    at: 600,
+    at: 900,
     tag: "VERSE 1",
     toast: "🎵 ROLLING NORTH WITH THE WINDOWS DOWN",
     lines: [
@@ -24,7 +24,7 @@ export const SONG_SECTIONS = [
     ],
   },
   {
-    at: 1400,
+    at: 2100,
     tag: "CHORUS",
     toast: "🎵 BETWEEN HERE AND CLEVELAND",
     lines: [
@@ -35,7 +35,7 @@ export const SONG_SECTIONS = [
     ],
   },
   {
-    at: 2200,
+    at: 3300,
     tag: "VERSE 2",
     toast: "🎵 TRUCK FULL OF BUDDIES",
     lines: [
@@ -46,7 +46,7 @@ export const SONG_SECTIONS = [
     ],
   },
   {
-    at: 3000,
+    at: 4500,
     tag: "BRIDGE",
     toast: "🎵 HEAD EAST • HEAD WEST",
     lines: [
@@ -57,7 +57,7 @@ export const SONG_SECTIONS = [
     ],
   },
   {
-    at: 3600,
+    at: 5400,
     tag: "FINAL CHORUS",
     toast: "🎵 HARDEE'S AHEAD — HIT THE BRAKES",
     lines: [
@@ -68,7 +68,7 @@ export const SONG_SECTIONS = [
     ],
   },
   {
-    at: 4000,
+    at: 6000,
     tag: "OUTRO",
     toast: "",
     lines: [

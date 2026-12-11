@@ -40,7 +40,7 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 - The song drives the journey: each section of the lyrics unlocks at a mileage
   milestone (Intro → Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus → Outro),
   shown in the lyric panel and on the roadside neon signs.
-- At 2.5 miles the exit appears… and **Hardee's is between here and Cleveland.**
+- At 3.7 miles the exit appears… and **Hardee's is between here and Cleveland.**
 - 🏁 **The finish** — a checkered gate with light pillars marks the line;
   crossing it fires confetti, a fanfare and a big banner, then a cinematic
   orbit while the truck parks nose-in at the Hardee's lot — then the results
