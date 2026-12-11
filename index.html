@@ -74,6 +74,10 @@
       <input id="driverName" class="nameInput" maxlength="12" placeholder="DRIVER" aria-label="driver name" />
       <div class="boardBox">
         <div class="boardHead"><span>TOP DRIVERS</span><span class="boardChip">LOCAL</span></div>
+        <div class="boardTabs">
+          <button class="boardTab active" data-sort="score">BY SCORE</button>
+          <button class="boardTab" data-sort="time">BY TIME</button>
+        </div>
         <ol class="boardList"></ol>
       </div>
       <input id="lbUrl" class="nameInput lbUrl" placeholder="shared board by default — clear the box for local-only" aria-label="leaderboard endpoint" />
@@ -95,6 +99,10 @@
     <div class="submitNote"></div>
     <div class="boardBox">
       <div class="boardHead"><span>TOP DRIVERS</span><span class="boardChip">LOCAL</span></div>
+      <div class="boardTabs">
+        <button class="boardTab active" data-sort="score">BY SCORE</button>
+        <button class="boardTab" data-sort="time">BY TIME</button>
+      </div>
       <ol class="boardList"></ol>
     </div>
     <button id="againBtn">DRIVE AGAIN</button>
@@ -108,6 +116,10 @@
     <div class="submitNote"></div>
     <div class="boardBox">
       <div class="boardHead"><span>TOP DRIVERS</span><span class="boardChip">LOCAL</span></div>
+      <div class="boardTabs">
+        <button class="boardTab active" data-sort="score">BY SCORE</button>
+        <button class="boardTab" data-sort="time">BY TIME</button>
+      </div>
       <ol class="boardList"></ol>
     </div>
     <button id="retryBtn">START ER — TRY AGAIN</button>

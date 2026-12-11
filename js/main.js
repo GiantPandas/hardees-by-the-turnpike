@@ -258,8 +258,24 @@ function renderBoards(list, chip, cls) {
   }
 }
 
+let boardSort = "score";
+let lastBoard = [];
+let lastChip = "LOCAL";
+let lastCls = "local";
+
+function sortBoard(list) {
+  const l = list.slice();
+  if (boardSort === "time") {
+    // fastest lap first; entries without a time sink to the bottom
+    l.sort((a, b) => (a.time ?? 1e9) - (b.time ?? 1e9));
+  } else {
+    l.sort((a, b) => b.score - a.score);
+  }
+  return l.slice(0, 10);
+}
+
 async function refreshBoards() {
-  let list = localTop().slice(0, 10);
+  let list = localTop();
   let chip = "LOCAL";
   let cls = "local";
   if (lbEndpoint()) {
@@ -267,16 +283,30 @@ async function refreshBoards() {
     cls = "live";
     try {
       const remote = await fetchRemote();
-      if (remote && remote.length) list = remote.slice(0, 10);
+      if (remote && remote.length) list = remote;
     } catch {
       chip = "OFFLINE";
       cls = "offline";
     }
   }
-  renderBoards(list, chip, cls);
+  lastBoard = list;
+  lastChip = chip;
+  lastCls = cls;
+  renderBoards(sortBoard(list), chip, cls);
 }
 refreshBoards();
 setInterval(refreshBoards, 10000); // updates online while you sit on the menu
+
+// Score / time leaderboard tabs
+for (const tab of document.querySelectorAll(".boardTab")) {
+  tab.addEventListener("click", () => {
+    boardSort = tab.dataset.sort;
+    for (const o of document.querySelectorAll(".boardTab")) {
+      o.classList.toggle("active", o.dataset.sort === boardSort);
+    }
+    renderBoards(sortBoard(lastBoard), lastChip, lastCls);
+  });
+}
 
 function recordRun() {
   const entry = {

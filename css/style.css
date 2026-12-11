@@ -184,12 +184,14 @@ html, body {
 .overlay {
   position: fixed; inset: 0; z-index: 10;
   display: flex; align-items: center; justify-content: center;
+  overflow-y: auto;
   background: radial-gradient(ellipse at 50% 40%, rgba(30,4,60,.55), rgba(3,0,10,.88));
   backdrop-filter: blur(3px);
 }
 .overlay.gone { display: none; }
 
 .panel {
+  margin: auto; /* centers when it fits, scrolls cleanly when it doesn't */
   text-align: center;
   max-width: 640px; width: calc(100% - 40px);
   padding: 34px 40px;
@@ -271,6 +273,21 @@ html, body {
   display: flex; justify-content: space-between; align-items: center;
   font-size: 11px; letter-spacing: 3px; color: var(--magenta);
   font-weight: 700; margin-bottom: 6px;
+}
+.boardTabs { display: flex; gap: 8px; margin-bottom: 8px; }
+.boardTab {
+  font-family: inherit; font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; padding: 3px 10px;
+  border-radius: 6px; cursor: pointer;
+  background: transparent;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #9fdcff;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.boardTab:hover { transform: none; box-shadow: 0 0 8px rgba(0, 229, 255, 0.3); }
+.boardTab.active {
+  border-color: var(--magenta); color: var(--gold);
+  box-shadow: 0 0 10px rgba(255, 43, 214, 0.4);
 }
 .boardChip {
   font-size: 10px; letter-spacing: 2px; padding: 2px 8px;
