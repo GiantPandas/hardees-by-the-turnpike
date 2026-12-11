@@ -9,6 +9,8 @@ import { World } from "./world.js";
 import { buildTruck } from "./vehicle.js";
 import { Traffic } from "./traffic.js";
 import { Pickups } from "./pickups.js";
+import { Pads } from "./pads.js";
+import { Rival } from "./rival.js";
 import { AudioEngine } from "./audio.js";
 import { LyricHUD } from "./lyrics.js";
 
@@ -57,6 +59,8 @@ const truck = buildTruck();
 scene.add(truck.group);
 const traffic = new Traffic(scene, 12, world.curveX, world.curveTheta);
 const pickups = new Pickups(scene, 14, world.curveX);
+const pads = new Pads(scene, 6, world.curveX);
+const rival = new Rival(scene, world.curveX, world.curveTheta, DEST_Z);
 const audio = new AudioEngine();
 const lyricHUD = new LyricHUD(DEST_Z);
 
@@ -82,6 +86,7 @@ const S = {
   shake: 0,
   elapsed: 0,
   outOfFuelTimer: 0,
+  rivalArrived: false,
 };
 
 const input = { left: false, right: false, gas: false, brake: false };
@@ -190,6 +195,9 @@ function startGame() {
   world.reset();
   traffic.reset(0);
   pickups.reset(0);
+  pads.reset(0);
+  rival.reset();
+  S.rivalArrived = false;
   lyricHUD.reset();
 
   hud.classList.remove("hidden");
@@ -210,9 +218,15 @@ function resumeGame() {
 function winGame() {
   S.mode = "win";
   audio.chime();
+  const playerFirst = rival.z < DEST_Z;
+  if (playerFirst) S.score += 250;
+  const raceLine = playerFirst
+    ? "🏁 FIRST TO THE BISCUITS — +250"
+    : "🚚 The buddy truck beat you to the lot. Still eating.";
   const stats = [
     `🍪 Biscuits: ${S.counts.biscuit} &nbsp; 🍔 Burgers: ${S.counts.burger} &nbsp; ☕ Coffee: ${S.counts.coffee} &nbsp; ⛽ Gas: ${S.counts.gas}`,
     `Score: <b style="color:#ffc400">${S.score}</b> &nbsp;·&nbsp; Time: ${S.elapsed.toFixed(1)}s &nbsp;·&nbsp; Tank left: ${Math.max(0, S.fuel).toFixed(0)}%`,
+    raceLine,
   ];
   $("winStats").innerHTML = stats.join("<br/>");
   $("winLyrics").innerHTML =
@@ -350,6 +364,33 @@ function stepSimulation(dt) {
     audio.pickup(kind);
   }
 
+  // Nitro pads
+  const pad = pads.update(dt, S.z, wx);
+  if (pad) {
+    S.boostUntil = Math.max(S.boostUntil, S.time + 2.2);
+    S.score += 25;
+    audio.nitro();
+    showToast("💨 NITRO PADS!", 1200);
+  }
+
+  // Buddy truck race
+  const justArrived = rival.update(dt, S.z, S.speed);
+  if (justArrived && !S.rivalArrived) {
+    S.rivalArrived = true;
+    showToast("🚚 BUDDY TRUCK MADE IT — ORDER ANYWAY", 2200);
+  }
+  if (!rival.arrived) {
+    const rdz = Math.abs(rival.z - S.z);
+    const rdx = Math.abs(rival.x - wx);
+    if (rdz < 4.2 && rdx < 2.0 && S.time > S.invulnUntil) {
+      S.speed *= 0.5;
+      S.shake = 0.8;
+      S.invulnUntil = S.time + 1.6;
+      audio.crash();
+      showToast("🚚 EXCUSE ME, BUDDY!", 1400);
+    }
+  }
+
   // Shake decay
   S.shake *= Math.exp(-5.5 * dt);
 
@@ -396,6 +437,23 @@ function updateHUD(boosted) {
   elFuel.classList.toggle("low", S.fuel <= 20);
   elFuelLabel.textContent = S.fuel <= 20 ? "TANK ON E ⚠" : "TANK";
   elBoost.classList.toggle("hidden", !boosted);
+
+  // Buddy truck gap meter
+  const gp = $("gapPanel");
+  const gap = rival.z - S.z;
+  if (rival.arrived) {
+    gp.textContent = "BUDDY IS ALREADY EATING";
+    gp.className = "ahead";
+  } else if (gap > 3) {
+    gp.textContent = `BUDDY TRUCK +${Math.round(gap)}m`;
+    gp.className = "behind";
+  } else if (gap < -3) {
+    gp.textContent = `YOU LEAD BY ${Math.round(-gap)}m`;
+    gp.className = "ahead";
+  } else {
+    gp.textContent = "BUDDY TRUCK SIDE-BY-SIDE";
+    gp.className = "";
+  }
 }
 
 /* ================= resize ================= */
@@ -434,13 +492,14 @@ if (params.has("inspect")) {
   const which = params.get("inspect");
   if (which === "curve") S.z = 900;
   if (which === "hardees") S.z = 3900;
+  if (which === "rival") S.z = 200;
   if (which === "horizon") {
     camera.position.set(0, 4.6, S.z - 8.8);
     camera.lookAt(0, 40, S.z + 500);
   } else if (which === "chase") {
     camera.position.set(S.x * 0.55, 4.6 + S.speed * 0.012, S.z - 8.8);
     camera.lookAt(S.x * 0.7, 1.6, S.z + 14);
-  } else if (which === "curve" || which === "hardees") {
+  } else if (which === "curve" || which === "hardees" || which === "rival") {
     camera.position.set(world.curveX(S.z), 4.6, S.z - 8.8);
     camera.lookAt(world.curveX(S.z + 14), which === "hardees" ? 3.5 : 1.6, S.z + 14);
   } else {
@@ -448,9 +507,16 @@ if (params.has("inspect")) {
     camera.lookAt(0, 1.1, S.z);
   }
   world.update(S.z, camera.position);
-  if (which === "curve" || which === "hardees") {
+  if (which === "curve" || which === "hardees" || which === "rival") {
     truck.group.position.set(world.curveX(S.z), 0, S.z);
     traffic.update(0.016, S.z, world.curveX(S.z));
+  }
+  if (which === "rival") {
+    rival.reset();
+    rival.z = S.z + 18;
+    rival.lane = -3;
+    rival.group.position.set(world.curveX(rival.z) + rival.lane, 0, rival.z);
+    pads.update(0.016, S.z, world.curveX(S.z));
   }
 }
 

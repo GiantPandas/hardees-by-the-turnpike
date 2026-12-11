@@ -29,6 +29,9 @@ or `npx serve`, or the VS Code Live Server extension. Click **START ENGINE**
 - Touch buttons appear automatically on coarse-pointer devices.
 - The tank starts **on E** — grab ⛽ gas cans or the engine dies on the shoulder.
 - 🍪 biscuits +100 · 🍔 burgers +150 · ☕ coffee +200 **and a 3.5 s caffeine boost**
+- 💨 **Nitro pads** — glowing chevrons on the racing line give a 2.2 s boost (+25)
+- 🚚 **Buddy truck race** — the passenger races you to Hardee's; the top HUD shows
+  the live gap. Finish first for 🏁 "FIRST TO THE BISCUITS" (+250)
 - Weave through traffic; bumps cost speed (and pride).
 - The song drives the journey: each section of the lyrics unlocks at a mileage
   milestone (Intro → Verse 1 → Chorus → Verse 2 → Bridge → Final Chorus → Outro),
