@@ -291,14 +291,14 @@ renderer.setAnimationLoop(() => {
     stepFinish(dt);
   } else if (S.mode === "win") {
     // Parked at the lot; hold the cinematic camera behind the panel
-    fx.update(dt, truck.group.position, truck.group.rotation.y, S.speed, 0, camera.position);
+    fx.update(dt, truck.group.position, truck.group.rotation.y, S.speed, 0, camera);
     world.update(S.z, camera.position, dt);
   } else if (S.mode === "over") {
     // Coast to a stop behind the overlay
     S.speed = Math.max(0, S.speed - 18 * dt);
     S.z += S.speed * dt;
     truck.group.position.set(world.curveX(S.z) + S.x, 0, S.z);
-    fx.update(dt, truck.group.position, truck.group.rotation.y, S.speed, 0, camera.position);
+    fx.update(dt, truck.group.position, truck.group.rotation.y, S.speed, 0, camera);
     followCamera(dt);
     world.update(S.z, camera.position, dt);
   }
@@ -367,7 +367,7 @@ function stepSimulation(dt) {
   // Boost VFX: speed lines + fire trail + hotter underglow
   const hot = S.time < S.boostUntil;
   S.boostGlow = hot ? 1 : Math.min(1, Math.max(0, (S.speed - 55) / 25));
-  fx.update(dt, tg.position, tg.rotation.y, S.speed, S.boostGlow, camera.position);
+  fx.update(dt, tg.position, tg.rotation.y, S.speed, S.boostGlow, camera);
   truck.underLight.intensity = hot ? 9 : 4;
   truck.glowStrip.material.opacity = hot ? 0.35 : 0.16;
 
@@ -497,7 +497,7 @@ function stepFinish(dt) {
 
   world.update(S.z, camera.position, dt);
   traffic.update(dt, S.z, tg.position.x); // keep the highway alive
-  fx.update(dt, tg.position, tg.rotation.y, S.speed, S.time < S.boostUntil ? 1 : 0, camera.position);
+  fx.update(dt, tg.position, tg.rotation.y, S.speed, S.time < S.boostUntil ? 1 : 0, camera);
   lyricHUD.update(dt, S.z);
   audio.updateEngine(Math.max(0, S.speed - 6), 0, t < 2.2);
 

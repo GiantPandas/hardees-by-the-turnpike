@@ -18,6 +18,22 @@ function makePlumeTexture() {
   return t;
 }
 
+/* Soft radial glow so sparks read as embers, not squares */
+function makeSparkTexture() {
+  const c = document.createElement("canvas");
+  c.width = 64; c.height = 64;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.4, "rgba(255,200,120,0.8)");
+  grad.addColorStop(1, "rgba(255,120,30,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export class BoostFX {
   constructor(scene) {
     this.scene = scene;
@@ -37,7 +53,10 @@ export class BoostFX {
     });
     this.lines = new THREE.LineSegments(geo, this.lineMat);
     this.lines.frustumCulled = false;
-    scene.add(this.lines);
+    // Lines live in camera space so they radiate from the vanishing point
+    this.linesGroup = new THREE.Group();
+    this.linesGroup.add(this.lines);
+    scene.add(this.linesGroup);
 
     // Exhaust plume: a stretched additive streak trailing the truck
     this.plumeGroup = new THREE.Group();
@@ -53,10 +72,11 @@ export class BoostFX {
     scene.add(this.plumeGroup);
 
     // Fire sparks
+    this.sparkTex = makeSparkTexture();
     this.flames = [];
     for (let i = 0; i < 30; i++) {
       const m = new THREE.SpriteMaterial({
-        color: 0xffd27a, transparent: true,
+        color: 0xffd27a, map: this.sparkTex, transparent: true,
         blending: THREE.AdditiveBlending, depthWrite: false,
       });
       const s = new THREE.Sprite(m);
@@ -73,61 +93,68 @@ export class BoostFX {
     return {
       x: Math.cos(ang) * r,
       y: 0.4 + Math.random() * 5,
-      z: anywhere ? Math.random() * 140 : 100 + Math.random() * 60,
+      z: anywhere ? -Math.random() * 120 : -(110 + Math.random() * 30),
       len: 4 + Math.random() * 8,
     };
   }
 
   /** glow: 0..1 — lines/plume fade in, sparks spawn while hot. */
-  update(dt, truckPos, yaw, speed, glow, camPos) {
+  update(dt, truckPos, yaw, speed, glow, camera) {
     this.time += dt;
 
-    // Speed lines stream backward past the player
+    // Speed lines stream backward through camera space:
+    // radial streaks from the vanishing point, aligned with the view
+    this.linesGroup.position.copy(camera.position);
+    this.linesGroup.quaternion.copy(camera.quaternion);
     const flow = speed * 1.8 + 25;
+    const sl = 0.6 + speed * 0.02; // streak length scales with speed
     for (let i = 0; i < this.lineSeed.length; i++) {
       const L = this.lineSeed[i];
-      L.z -= flow * dt;
-      if (L.z < -30) Object.assign(L, this._newLine(false));
+      L.z += flow * dt;
+      if (L.z > 8) Object.assign(L, this._newLine(false));
       const o = i * 6;
       this.linePos[o] = L.x;
       this.linePos[o + 1] = L.y;
-      this.linePos[o + 2] = truckPos.z + L.z;
+      this.linePos[o + 2] = L.z;
       this.linePos[o + 3] = L.x;
       this.linePos[o + 4] = L.y;
-      this.linePos[o + 5] = truckPos.z + L.z + L.len;
+      this.linePos[o + 5] = L.z + L.len * sl;
     }
     this.lines.geometry.attributes.position.needsUpdate = true;
     this.lineMat.opacity = glow * 0.9;
 
-    // Exhaust plume streak: capped short so it never reaches the chase cam
+    // Exhaust exits the top of the smokestack
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    const ex = truckPos.x + rx * 1.14 - fx * 0.6;
+    const ez = truckPos.z + rz * 1.14 - fz * 0.6;
+    const ey = 2.55;
+
+    // Plume streak trails from the stack, capped clear of the chase cam
     const len = 1.5 + Math.min(speed, 90) * 0.04;
-    this.plumeGroup.position.set(truckPos.x - fx * 2.4, 0.7, truckPos.z - fz * 2.4);
+    this.plumeGroup.position.set(ex, ey, ez);
     this.plumeGroup.rotation.y = yaw;
     this.plume.scale.y = len;
     this.plume.position.z = -(len / 2 + 0.4);
     this.plumeMat.opacity = glow * (0.75 + 0.25 * Math.sin(this.time * 47));
 
-    // Fire sparks: lag the truck so they form a comet tail
+    // Fire sparks: rise from the stack and lag into a comet tail
     this._spawnAcc += dt * (glow > 0.4 ? 45 : 0);
-    const rx = Math.cos(yaw), rz = -Math.sin(yaw);
     while (this._spawnAcc >= 1) {
       this._spawnAcc -= 1;
       const f = this.flames.find((p) => p.life <= 0);
       if (!f) break;
       f.life = 0.9 + Math.random() * 0.5;
-      f.vy = 0.8 + Math.random();
-      f.vx = -fx * speed * 0.4 + rx * (Math.random() - 0.5) * 2;
-      f.vz = -fz * speed * 0.4 + rz * (Math.random() - 0.5) * 2;
+      f.vy = 1.5 + Math.random() * 1.5;
+      f.vx = -fx * speed * 0.4 + rx * (Math.random() - 0.5) * 1.2;
+      f.vz = -fz * speed * 0.4 + rz * (Math.random() - 0.5) * 1.2;
       f.sprite.visible = true;
       f.sprite.material.opacity = 1;
       f.sprite.material.color.setRGB(1, 0.82, 0.47);
-      const back = 2.2 + Math.random() * 1.0;
-      const side = 1.1 + (Math.random() - 0.5) * 0.4;
       f.sprite.position.set(
-        truckPos.x - fx * back + rx * side,
-        0.5 + Math.random() * 0.7,
-        truckPos.z - fz * back + rz * side
+        ex + (Math.random() - 0.5) * 0.3,
+        ey + Math.random() * 0.2,
+        ez + (Math.random() - 0.5) * 0.3
       );
       f.sprite.scale.setScalar(0.55 + Math.random() * 0.4);
     }
@@ -144,8 +171,8 @@ export class BoostFX {
       f.sprite.material.color.setRGB(
         1, Math.max(0.12, 0.82 - t * 0.7), Math.max(0.02, 0.47 - t * 0.45));
       // fade out near the camera so sparks never become white squares
-      const dCam = camPos
-        ? f.sprite.position.distanceTo(camPos) / 9
+      const dCam = camera
+        ? f.sprite.position.distanceTo(camera.position) / 9
         : 1;
       f.sprite.material.opacity = Math.max(0, 1 - t) * Math.min(1, Math.max(0, dCam));
       if (f.life <= 0) f.sprite.visible = false;
