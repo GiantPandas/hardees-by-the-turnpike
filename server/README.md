@@ -19,16 +19,21 @@ wrangler deploy
 
 ## Point the game at it
 
-Open the game with the worker URL as a query param once:
+Two ways, same effect:
+
+1. **Easy:** open the game, paste your worker URL into the
+   "online sync URL" box under the leaderboard on the start screen. Done.
+2. **Or:** open the game once with the URL as a query param:
 
 ```
-https://giantpandas.github.io/hardees-by-the-turnpike/?lb=https://turnpike-leaderboard.<you>.workers.dev
+https://giantpandas.github.io/hardees-by-the-turnpike/?lb=https://turnpike-leaderboard.<your-subdomain>.workers.dev
 ```
 
-The game remembers it in localStorage, so plain links work afterwards.
-The board chip on the start screen shows `LIVE` when connected,
-`OFFLINE` when the endpoint is unreachable, `LOCAL` when unset.
-Scores poll every 10 seconds, so the board updates online during play.
+(`<your-subdomain>` is whatever `wrangler deploy` printed for you — e.g.
+if it printed `turnpike-leaderboard.example.workers.dev`, paste exactly that.)
+Either way the game remembers it in localStorage, so plain links work
+afterwards. The board chip shows `LIVE` when connected, `OFFLINE` when
+unreachable, `LOCAL` when unset. Scores poll every 10 seconds.
 
 ## API contract
 

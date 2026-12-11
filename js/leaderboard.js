@@ -18,6 +18,11 @@ export function lbEndpoint() {
   return localStorage.getItem(ENDPOINT_KEY) || "";
 }
 
+/** Save the endpoint from the start-screen input box. */
+export function setLbEndpoint(url) {
+  localStorage.setItem(ENDPOINT_KEY, url || "");
+}
+
 export function localTop() {
   try {
     return JSON.parse(localStorage.getItem(LOCAL_KEY)) || [];

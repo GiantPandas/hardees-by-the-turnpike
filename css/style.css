@@ -256,6 +256,9 @@ html, body {
   outline: none; border-color: var(--cyan);
   box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
 }
+.lbUrl {
+  width: 100%; margin: 10px 0 0; font-size: 12px; letter-spacing: 0;
+}
 .boardBox {
   text-align: left;
   border: 1px solid rgba(255, 43, 214, 0.4);

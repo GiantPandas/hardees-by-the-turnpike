@@ -13,7 +13,7 @@ import { BoostFX } from "./fx.js";
 import { AudioEngine } from "./audio.js";
 import { LyricHUD } from "./lyrics.js";
 import {
-  lbName, setLbName, lbEndpoint, localTop, saveLocal,
+  lbName, setLbName, lbEndpoint, setLbEndpoint, localTop, saveLocal,
   fetchRemote, submitRemote,
 } from "./leaderboard.js";
 
@@ -197,6 +197,13 @@ const nameInput = $("driverName");
 nameInput.value = lbName();
 nameInput.addEventListener("change", () => {
   setLbName(nameInput.value.trim().slice(0, 12) || "DRIVER");
+  refreshBoards();
+});
+
+const lbUrlInput = $("lbUrl");
+lbUrlInput.value = lbEndpoint();
+lbUrlInput.addEventListener("change", () => {
+  setLbEndpoint(lbUrlInput.value.trim());
   refreshBoards();
 });
 
