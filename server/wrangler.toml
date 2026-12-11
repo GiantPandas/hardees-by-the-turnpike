@@ -4,4 +4,4 @@ compatibility_date = "2026-01-01"
 
 [[kv_namespaces]]
 binding = "LEADERBOARD"
-id = "REPLACE_AFTER_KV_NAMESPACE_CREATE"
+id = "f26b04e7012744c887184f4680418e81"
