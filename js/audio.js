@@ -128,44 +128,93 @@ export class AudioEngine {
     const ctx = this.ctx;
     this.engGain = ctx.createGain();
     this.engGain.gain.value = 0;
+
+    // Tremolo node: two out-of-sync LFOs burble the output irregularly
+    this.engTrem = ctx.createGain();
+    this.engTrem.gain.value = 1;
+
     this.engFilter = ctx.createBiquadFilter();
     this.engFilter.type = "lowpass";
-    this.engFilter.frequency.value = 400;
-    this.engFilter.Q.value = 2.5;
+    this.engFilter.frequency.value = 300;
+    this.engFilter.Q.value = 1.8;
 
+    // Saw body + quiet sine sub (square waves drone; sine stays burbly)
     this.engOsc1 = ctx.createOscillator();
     this.engOsc1.type = "sawtooth";
-    this.engOsc1.frequency.value = 50;
+    this.engOsc1.frequency.value = 46;
     this.engOsc2 = ctx.createOscillator();
-    this.engOsc2.type = "square";
-    this.engOsc2.frequency.value = 25;
+    this.engOsc2.type = "sine";
+    this.engOsc2.frequency.value = 23;
 
     this.engOsc1.connect(this.engFilter);
     this.engOsc2.connect(this.engFilter);
-    this.engFilter.connect(this.engGain);
+    this.engFilter.connect(this.engTrem);
+    this.engTrem.connect(this.engGain);
     this.engGain.connect(this.sfxBus);
 
+    // Burble: ~11.7Hz and ~4.9Hz tremolos beat against each other
+    this.engLfoA = ctx.createOscillator();
+    this.engLfoA.type = "sine";
+    this.engLfoA.frequency.value = 11.7;
+    this.engLfoAGain = ctx.createGain();
+    this.engLfoAGain.gain.value = 0.26;
+    this.engLfoA.connect(this.engLfoAGain);
+    this.engLfoAGain.connect(this.engTrem.gain);
+
+    this.engLfoB = ctx.createOscillator();
+    this.engLfoB.type = "sine";
+    this.engLfoB.frequency.value = 4.9;
+    this.engLfoBGain = ctx.createGain();
+    this.engLfoBGain.gain.value = 0.18;
+    this.engLfoB.connect(this.engLfoBGain);
+    this.engLfoBGain.connect(this.engTrem.gain);
+
+    // Slow idle wobble on the pitch
     this.engLfo = ctx.createOscillator();
-    this.engLfo.frequency.value = 7;
+    this.engLfo.frequency.value = 6.3;
     this.engLfoGain = ctx.createGain();
-    this.engLfoGain.gain.value = 3;
+    this.engLfoGain.gain.value = 2.5;
     this.engLfo.connect(this.engLfoGain);
     this.engLfoGain.connect(this.engOsc1.frequency);
 
+    // Exhaust crackle: filtered noise bed under the rumble
+    this.engNoise = ctx.createBufferSource();
+    this.engNoise.buffer = this.noiseBuf;
+    this.engNoise.loop = true;
+    this.engNoiseFilter = ctx.createBiquadFilter();
+    this.engNoiseFilter.type = "lowpass";
+    this.engNoiseFilter.frequency.value = 420;
+    this.engNoiseGain = ctx.createGain();
+    this.engNoiseGain.gain.value = 0;
+    this.engNoise.connect(this.engNoiseFilter);
+    this.engNoiseFilter.connect(this.engNoiseGain);
+    this.engNoiseGain.connect(this.sfxBus);
+
     this.engOsc1.start();
     this.engOsc2.start();
+    this.engLfoA.start();
+    this.engLfoB.start();
     this.engLfo.start();
+    this.engNoise.start();
   }
 
   updateEngine(speed, throttle, active) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    const f = 46 + speed * 2.05 + throttle * 14;
-    this.engOsc1.frequency.setTargetAtTime(f, t, 0.09);
-    this.engOsc2.frequency.setTargetAtTime(f * 0.503, t, 0.09);
-    this.engFilter.frequency.setTargetAtTime(280 + speed * 24 + throttle * 350, t, 0.1);
-    const g = active ? 0.045 + throttle * 0.055 + Math.min(speed, 55) * 0.0013 : 0;
+    // Per-frame jitter keeps the RPM from sounding like a steady drone
+    const jitter = 1 + (Math.random() - 0.5) * 0.035;
+    const f = (44 + speed * 1.55 + throttle * 12) * jitter;
+    this.engOsc1.frequency.setTargetAtTime(f, t, 0.06);
+    this.engOsc2.frequency.setTargetAtTime(f * 0.503, t, 0.06);
+    // Darker at speed: cutoff rises gently, not proportionally
+    this.engFilter.frequency.setTargetAtTime(240 + speed * 10 + throttle * 260, t, 0.1);
+    // Burble rates climb a little with RPM
+    this.engLfoA.frequency.setTargetAtTime(9 + speed * 0.12, t, 0.2);
+    this.engLfoB.frequency.setTargetAtTime(3.5 + speed * 0.05, t, 0.2);
+    const g = active ? 0.028 + throttle * 0.04 + Math.min(speed, 55) * 0.0007 : 0;
     this.engGain.gain.setTargetAtTime(g, t, 0.13);
+    const ng = active ? 0.012 + throttle * 0.02 + Math.min(speed, 55) * 0.0004 : 0;
+    this.engNoiseGain.gain.setTargetAtTime(ng, t, 0.15);
   }
 
   /* ================= SFX ================= */
