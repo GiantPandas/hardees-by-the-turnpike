@@ -9,12 +9,13 @@ import { World, ROAD_W } from "./world.js";
 import { buildTruck } from "./vehicle.js";
 import { Traffic } from "./traffic.js";
 import { Pickups } from "./pickups.js";
+import { BoostFX } from "./fx.js";
 import { AudioEngine } from "./audio.js";
 import { LyricHUD } from "./lyrics.js";
 
 /* ================= constants ================= */
 const params = new URLSearchParams(location.search);
-const DEST_Z = 6000;            // Hardee's is this many meters away (1.5× the old 4000)
+const DEST_Z = 9000;            // Hardee's is this many meters away (1.5× again)
 const MPH = 2.237;
 const BASE_FOV = 62;
 
@@ -57,6 +58,7 @@ const truck = buildTruck();
 scene.add(truck.group);
 const traffic = new Traffic(scene, 12, world.curveX, world.curveTheta);
 const pickups = new Pickups(scene, 14, world.curveX);
+const fx = new BoostFX(scene);
 const audio = new AudioEngine();
 const lyricHUD = new LyricHUD(DEST_Z);
 
@@ -95,6 +97,7 @@ const S = {
   missStack: 0,
   missUntil: 0,
   boostStack: 0,
+  boostGlow: 0,
   fovKick: 0,
   rollKick: 0,
   finishT: 0,
@@ -213,6 +216,8 @@ function startGame() {
   S.fovKick = 0;
   S.rollKick = 0;
   S.finishT = 0;
+  S.boostGlow = 0;
+  fx.reset();
   hideFinishBanner();
   lyricHUD.reset();
 
@@ -286,12 +291,14 @@ renderer.setAnimationLoop(() => {
     stepFinish(dt);
   } else if (S.mode === "win") {
     // Parked at the lot; hold the cinematic camera behind the panel
+    fx.update(dt, truck.group.position, truck.group.rotation.y, S.speed, 0, camera.position);
     world.update(S.z, camera.position, dt);
   } else if (S.mode === "over") {
     // Coast to a stop behind the overlay
     S.speed = Math.max(0, S.speed - 18 * dt);
     S.z += S.speed * dt;
     truck.group.position.set(world.curveX(S.z) + S.x, 0, S.z);
+    fx.update(dt, truck.group.position, truck.group.rotation.y, S.speed, 0, camera.position);
     followCamera(dt);
     world.update(S.z, camera.position, dt);
   }
@@ -356,6 +363,13 @@ function stepSimulation(dt) {
   for (const w of truck.wheels) w.rotation.x += (S.speed / 0.46) * dt;
   truck.tailMat.emissiveIntensity = input.brake ? 3.2 : 1.1;
   tg.visible = S.time < S.invulnUntil ? Math.floor(S.time * 14) % 2 === 0 : true;
+
+  // Boost VFX: speed lines + fire trail + hotter underglow
+  const hot = S.time < S.boostUntil;
+  S.boostGlow = hot ? 1 : Math.min(1, Math.max(0, (S.speed - 55) / 25));
+  fx.update(dt, tg.position, tg.rotation.y, S.speed, S.boostGlow, camera.position);
+  truck.underLight.intensity = hot ? 9 : 4;
+  truck.glowStrip.material.opacity = hot ? 0.35 : 0.16;
 
   // Fuel
   if (!outOfFuel) {
@@ -483,6 +497,7 @@ function stepFinish(dt) {
 
   world.update(S.z, camera.position, dt);
   traffic.update(dt, S.z, tg.position.x); // keep the highway alive
+  fx.update(dt, tg.position, tg.rotation.y, S.speed, S.time < S.boostUntil ? 1 : 0, camera.position);
   lyricHUD.update(dt, S.z);
   audio.updateEngine(Math.max(0, S.speed - 6), 0, t < 2.2);
 
@@ -527,6 +542,7 @@ function updateHUD(boosted) {
   elFuel.classList.toggle("low", S.fuel <= 20);
   elFuelLabel.textContent = S.fuel <= 20 ? "TANK ON E ⚠" : "TANK";
   elBoost.classList.toggle("hidden", !boosted);
+  $("boostVignette").style.opacity = S.boostGlow * 0.9;
   if (boosted && S.boostStack > 1) {
     elBoost.textContent = `☕ CAFFEINE BOOST ×${S.boostStack}`;
   } else {
@@ -583,8 +599,16 @@ if (params.has("inspect")) {
   hideOverlay();
   const which = params.get("inspect");
   if (which === "curve") S.z = 900;
-  if (which === "hardees") S.z = 5900;
-  if (which === "finish") {
+  if (which === "hardees") S.z = 8900;
+  if (which === "boost") {
+    S.z = 2000;
+    S.speed = 95;
+    S.boostStack = 2;
+    S.boostUntil = S.time + 30;
+    for (let i = 0; i < 40; i++) stepSimulation(0.016);
+    camera.position.set(world.curveX(S.z) + S.x * 0.55, 4.8, S.z - 9);
+    camera.lookAt(world.curveX(S.z + 14), 1.6, S.z + 14);
+  } else if (which === "finish") {
     S.z = DEST_Z - 45;
     S.speed = 60;
     S.mode = "finish";

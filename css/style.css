@@ -54,6 +54,16 @@ html, body {
 }
 #finishBanner.show { opacity: 1; transform: translateX(-50%) scale(1.12); }
 
+#boostVignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center,
+    transparent 52%,
+    rgba(255, 122, 26, 0.22) 82%,
+    rgba(255, 43, 214, 0.34) 100%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
 #lyricPanel {
   position: absolute; top: 18px; left: 18px;
   max-width: 420px;
