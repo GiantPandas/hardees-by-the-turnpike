@@ -199,6 +199,7 @@ bindTouch("tBrake", "brake");
 const pad = { steer: 0, gas: false, brake: false };
 const padPrev = {};   // previous pressed-state per button, for edge detection
 const padDead = 0.25; // analog stick deadzone
+let padUnlocked = false; // has a gamepad press unlocked the AudioContext yet
 
 window.addEventListener("gamepadconnected", () =>
   showToast("🎮 CONTROLLER READY", 1400));
@@ -217,6 +218,19 @@ function pollGamepad() {
       pad.steer = 0; pad.gas = false; pad.brake = false;
     }
     return;
+  }
+
+  // Chrome counts a firm gamepad press (button value >= 0.75) as a user
+  // activation, same as a click — use the first one to unlock/resume audio
+  // so the soundtrack can start without touching mouse or keyboard.
+  if (!padUnlocked) {
+    for (const b of gp.buttons) {
+      if (b && b.pressed && b.value >= 0.75) {
+        padUnlocked = true;
+        audio.init(); // idempotent: creates the graph or resumes it
+        break;
+      }
+    }
   }
 
   // Steering: left stick (analog, deadzone-corrected) plus D-pad
