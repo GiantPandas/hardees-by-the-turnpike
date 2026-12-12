@@ -195,6 +195,71 @@ bindTouch("tRight", "right");
 bindTouch("tGas", "gas");
 bindTouch("tBrake", "brake");
 
+// Gamepad — any standard mapping (Xbox / PlayStation / generic)
+const pad = { steer: 0, gas: false, brake: false };
+const padPrev = {};   // previous pressed-state per button, for edge detection
+const padDead = 0.25; // analog stick deadzone
+
+window.addEventListener("gamepadconnected", () =>
+  showToast("🎮 CONTROLLER READY", 1400));
+window.addEventListener("gamepaddisconnected", () => {
+  pad.steer = 0; pad.gas = false; pad.brake = false;
+  showToast("🎮 CONTROLLER UNPLUGGED", 1200);
+});
+
+/** Poll once per frame: driving axes plus edge-triggered menu buttons. */
+function pollGamepad() {
+  const list = navigator.getGamepads ? navigator.getGamepads() : [];
+  let gp = null;
+  for (const g of list) if (g && g.connected) { gp = g; break; }
+  if (!gp) {
+    if (pad.steer !== 0 || pad.gas || pad.brake) {
+      pad.steer = 0; pad.gas = false; pad.brake = false;
+    }
+    return;
+  }
+
+  // Steering: left stick (analog, deadzone-corrected) plus D-pad
+  const ax = gp.axes[0] || 0;
+  let steer = 0;
+  if (Math.abs(ax) > padDead) {
+    steer = (ax - Math.sign(ax) * padDead) / (1 - padDead);
+  }
+  if (gp.buttons[14] && gp.buttons[14].pressed) steer = -1;
+  if (gp.buttons[15] && gp.buttons[15].pressed) steer = 1;
+  pad.steer = Math.max(-1, Math.min(1, steer));
+
+  // Gas / brake: analog triggers, plus D-pad up / down
+  const rt = gp.buttons[7] ? gp.buttons[7].value : 0;
+  const lt = gp.buttons[6] ? gp.buttons[6].value : 0;
+  pad.gas = rt > 0.15 || !!(gp.buttons[12] && gp.buttons[12].pressed);
+  pad.brake = lt > 0.15 || !!(gp.buttons[13] && gp.buttons[13].pressed);
+
+  // Edge-triggered buttons: act only on the press, not while held
+  const edge = (i) => {
+    const now = !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const was = !!padPrev[i];
+    padPrev[i] = now;
+    return now && !was;
+  };
+  if (edge(0)) { // A — confirm: start / resume / drive again
+    if (S.mode === "menu" || S.mode === "win" || S.mode === "over") startGame();
+    else if (S.mode === "paused") resumeGame();
+  }
+  if (edge(9)) { // Start — pause / resume
+    if (S.mode === "playing") pauseGame();
+    else if (S.mode === "paused") resumeGame();
+  }
+  if (edge(2)) { // X — mute
+    audio.setMuted(!audio.muted);
+    showToast(audio.muted ? "🔇 MUTED" : "🔊 SOUND ON", 900);
+  }
+  if (edge(3)) { // Y — switch remix
+    const idx = audio.toggleTrack();
+    if (idx >= 0) showToast(`🎶 REMIX ${idx + 1}`, 1200);
+  }
+}
+
 // Start-screen volume slider
 const volSlider = $("volSlider"), volVal = $("volVal");
 volSlider.addEventListener("input", () => {
@@ -422,6 +487,7 @@ const clock = new THREE.Clock();
 let menuAngle = 0;
 
 renderer.setAnimationLoop(() => {
+  pollGamepad();
   const dt = Math.min(clock.getDelta(), 0.05);
 
   if (S.mode === "playing") {
@@ -459,15 +525,17 @@ function stepSimulation(dt) {
   if (!boosted && S.boostStack) S.boostStack = 0;
   const outOfFuel = S.fuel <= 0;
 
-  // Throttle / speed
-  S.throttle = input.gas && !outOfFuel ? 1 : 0;
+  // Throttle / speed (keyboard/touch flags OR gamepad, merged)
+  const gasOn = input.gas || pad.gas;
+  const brakeOn = input.brake || pad.brake;
+  S.throttle = gasOn && !outOfFuel ? 1 : 0;
   // Coffee stacks raise the ceiling while boosted; near-miss bonus is permanent
   const maxSpeed = (boosted ? 80 + 8 * (S.boostStack - 1) : 60) + S.topBonus;
   if (outOfFuel) {
     S.speed = Math.max(0, S.speed - 9 * dt);
-  } else if (input.brake) {
+  } else if (brakeOn) {
     S.speed = Math.max(8, S.speed - 30 * dt);
-  } else if (input.gas || (boosted && S.speed < maxSpeed)) {
+  } else if (gasOn || (boosted && S.speed < maxSpeed)) {
     // Boost pulls you up to speed even without the throttle held;
     // surplus above the ceiling (from surges) bleeds off gently
     if (S.speed > maxSpeed) {
@@ -482,7 +550,8 @@ function stepSimulation(dt) {
   }
 
   // Steering — screen-space: the chase cam looks down +Z, so screen-right is world -X
-  const steerInput = (input.right ? 1 : 0) + (input.left ? -1 : 0);
+  const steerInput = THREE.MathUtils.clamp(
+    (input.right ? 1 : 0) + (input.left ? -1 : 0) + pad.steer, -1, 1);
   S.steer += (steerInput - S.steer) * Math.min(1, dt * 9);
   S.x -= S.steer * (9 + S.speed * 0.14) * dt;
   S.x = THREE.MathUtils.clamp(S.x, -6.9, 6.9);
@@ -496,11 +565,11 @@ function stepSimulation(dt) {
   tg.position.set(wx, 0, S.z);
   tg.rotation.z = S.steer * 0.1 - th * 0.4 + S.rollKick;
   tg.rotation.y = th - S.steer * 0.055;
-  const targetPitch = input.brake ? 0.03 : S.throttle ? -0.018 : 0;
+  const targetPitch = brakeOn ? 0.03 : S.throttle ? -0.018 : 0;
   tg.rotation.x += (targetPitch - tg.rotation.x) * Math.min(1, dt * 6);
 
   for (const w of truck.wheels) w.rotation.x += (S.speed / 0.46) * dt;
-  truck.tailMat.emissiveIntensity = input.brake ? 3.2 : 1.1;
+  truck.tailMat.emissiveIntensity = brakeOn ? 3.2 : 1.1;
   tg.visible = S.time < S.invulnUntil ? Math.floor(S.time * 14) % 2 === 0 : true;
 
   // Boost VFX: speed lines + fire trail + hotter underglow
