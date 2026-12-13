@@ -1,0 +1,62 @@
+{
+ "test": "START ENGINE begins the drive",
+ "file": "playtests/main.test.js",
+ "index": 0,
+ "ok": true,
+ "time": 0.5,
+ "starts": 1,
+ "logs": [
+  {
+   "t": 0,
+   "text": "MUSIC loaded: [211.6,203.7]"
+  }
+ ],
+ "recording": {
+  "format": 1,
+  "game": "Hardee's by the Turnpike",
+  "scene": "scenes/main.scene.js",
+  "seed": 1,
+  "tickRate": 60,
+  "ticks": 30,
+  "input": [
+   [
+    0,
+    "pointer:x",
+    0.5
+   ],
+   [
+    0,
+    "pointer:y",
+    0.8083
+   ],
+   [
+    0,
+    "pointer:down",
+    0
+   ],
+   [
+    0,
+    "pointer:up",
+    0
+   ],
+   [
+    0,
+    "pointer:click",
+    0
+   ],
+   [
+    0,
+    "io",
+    4
+   ]
+  ],
+  "harness": 1,
+  "io": true,
+  "hashes": [
+   [
+    30,
+    "4f270fc544cd9549"
+   ]
+  ]
+ }
+}

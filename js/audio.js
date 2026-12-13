@@ -298,6 +298,41 @@ export class AudioEngine {
     n.start(t, Math.random()); n.stop(t + 0.5);
   }
 
+  /** Supersonic breach: classic double ba-boom + air crack (1.2s cooldown) */
+  sonicBoom() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = performance.now();
+    if (now - (this._lastBoom || 0) < 1200) return;
+    this._lastBoom = now;
+    const t0 = ctx.currentTime;
+    const boom = (t, f0, vol) => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(f0 * 0.35, 24), t + 0.4);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      o.connect(g); g.connect(this.sfxBus);
+      o.start(t); o.stop(t + 0.6);
+    };
+    boom(t0, 150, 0.8);        // first thump
+    boom(t0 + 0.16, 95, 0.65); // second, lower — the "BOOM"
+    const n = ctx.createBufferSource(); // crack riding on top
+    n.buffer = this.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = "highpass";
+    f.frequency.setValueAtTime(2400, t0);
+    f.frequency.exponentialRampToValueAtTime(7000, t0 + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.5, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
+    n.connect(f); f.connect(g); g.connect(this.sfxBus);
+    n.start(t0, Math.random()); n.stop(t0 + 0.35);
+  }
+
   fanfare() {
     const ctx = this.ctx;
     if (!ctx) return;

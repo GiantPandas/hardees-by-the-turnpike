@@ -1,0 +1,227 @@
+{
+ "summary": {
+  "scene": "scenes/main.scene.js",
+  "seed": 1,
+  "ticks": 240,
+  "time": 4,
+  "ended": null,
+  "wallMs": 75,
+  "signals": [
+   {
+    "signal": "Coin1.bodyEntered",
+    "count": 1,
+    "first": 0.36666666666666664,
+    "last": 0.36666666666666664
+   }
+  ],
+  "prints": [],
+  "scenes": [
+   {
+    "t": 0,
+    "text": "scenes/main.scene.js"
+   }
+  ],
+  "warnings": [],
+  "errors": [],
+  "dropped": 0,
+  "sounds": {
+   "coin": 1
+  },
+  "nodes": [
+   {
+    "path": "Main/Player",
+    "type": "CharacterBody3D",
+    "script": "Player",
+    "position": [
+     4.7,
+     0.82,
+     0
+    ],
+    "velocity": [
+     6,
+     0,
+     0
+    ],
+    "onFloor": true,
+    "fields": {
+     "speed": 6,
+     "jumpSpeed": 7.5,
+     "coins": 1
+    }
+   },
+   {
+    "path": "Main/Coin2",
+    "type": "Area3D",
+    "script": "Coin",
+    "position": [
+     -3,
+     1,
+     -2
+    ]
+   },
+   {
+    "path": "Main/Coin3",
+    "type": "Area3D",
+    "script": "Coin",
+    "position": [
+     4,
+     2,
+     -3
+    ]
+   },
+   {
+    "path": "Main/Camera",
+    "type": "Camera3D",
+    "script": "FollowCamera",
+    "position": [
+     3.908,
+     6.75,
+     10
+    ],
+    "fields": {
+     "target": "Player",
+     "offset": [
+      0,
+      6,
+      10
+     ],
+     "smoothing": 6
+    }
+   }
+  ],
+  "repeated": {},
+  "camera": {
+   "source": "Camera3D",
+   "name": "Camera",
+   "path": "Main/Camera",
+   "type": "PerspectiveCamera",
+   "position": [
+    3.908,
+    6.75,
+    10
+   ]
+  },
+  "lights": {
+   "raw": 0,
+   "rig": false
+  },
+  "cleanup": {
+   "timers": 0,
+   "listeners": 0,
+   "signals": 1,
+   "sceneObjects": 0,
+   "elements": 0,
+   "hudRestores": 0,
+   "sceneTimers": 0
+  },
+  "groups": {
+   "coin": 2
+  },
+  "samples": [],
+  "perf": {
+   "ticks": 239,
+   "avgTickMs": 0.10502092066419673,
+   "avgScriptMs": 0.05648535577323147,
+   "avgPhysicsMs": 0.048117154874063435,
+   "maxTickMs": 1.2000000029802322,
+   "maxTickAt": 0.15,
+   "firstTickMs": 42.6000000089407,
+   "nodes": 19,
+   "bodies": 5,
+   "instances": 0
+  },
+  "render": null,
+  "frames": null,
+  "ui": {
+   "#coins": "1"
+  },
+  "held": {
+   "right": 1
+  }
+ },
+ "events": [
+  {
+   "tick": 0,
+   "t": 0,
+   "kind": "scene",
+   "text": "scenes/main.scene.js"
+  },
+  {
+   "tick": 22,
+   "t": 0.36666666666666664,
+   "kind": "signal",
+   "node": "Coin1",
+   "name": "bodyEntered"
+  },
+  {
+   "tick": 22,
+   "t": 0.36666666666666664,
+   "kind": "sound",
+   "name": "coin"
+  }
+ ],
+ "recording": {
+  "format": 1,
+  "game": "Starter",
+  "scene": "scenes/main.scene.js",
+  "seed": 1,
+  "tickRate": 60,
+  "ticks": 240,
+  "input": [
+   [
+    0,
+    "key:KeyD",
+    1
+   ],
+   [
+    0,
+    "right",
+    1
+   ],
+   [
+    120,
+    "key:Space",
+    1
+   ],
+   [
+    120,
+    "jump",
+    1
+   ],
+   [
+    126,
+    "key:Space",
+    0
+   ],
+   [
+    126,
+    "jump",
+    0
+   ]
+  ],
+  "harness": 1,
+  "io": true,
+  "hashes": [
+   [
+    60,
+    "884bd1d724714185"
+   ],
+   [
+    120,
+    "8e3840e168fdc007"
+   ],
+   [
+    180,
+    "68452aa723d3b17e"
+   ],
+   [
+    240,
+    "0fa591e508978e09"
+   ],
+   [
+    240,
+    "0fa591e508978e09"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+var e={format:1,name:`Hardee's by the Turnpike`,main:`scenes/main.scene.js`,seed:1,view:[1280,720]},t={steerLeft:[`ArrowLeft`,`KeyA`],steerRight:[`ArrowRight`,`KeyD`],gas:[`ArrowUp`,`KeyW`],brake:[`ArrowDown`,`KeyS`],pause:[`KeyP`,`Escape`],mute:[`KeyM`],remix:[`KeyN`]};export{e as game,t as input};

@@ -1,0 +1,82 @@
+{
+ "test": "running the tank dry ends the run",
+ "file": "playtests/main.test.js",
+ "index": 5,
+ "ok": true,
+ "time": 5.233333333333333,
+ "starts": 1,
+ "logs": [
+  {
+   "t": 0,
+   "text": "MUSIC loaded: [211.6,203.7]"
+  }
+ ],
+ "recording": {
+  "format": 1,
+  "game": "Hardee's by the Turnpike",
+  "scene": "scenes/main.scene.js",
+  "seed": 1,
+  "tickRate": 60,
+  "ticks": 314,
+  "input": [
+   [
+    0,
+    "pointer:x",
+    0.5
+   ],
+   [
+    0,
+    "pointer:y",
+    0.8083
+   ],
+   [
+    0,
+    "pointer:down",
+    0
+   ],
+   [
+    0,
+    "pointer:up",
+    0
+   ],
+   [
+    0,
+    "pointer:click",
+    0
+   ],
+   [
+    0,
+    "io",
+    4
+   ]
+  ],
+  "harness": 1,
+  "io": true,
+  "hashes": [
+   [
+    60,
+    "da4ec1d0f84aaf1b"
+   ],
+   [
+    120,
+    "9288a394252c1a91"
+   ],
+   [
+    180,
+    "a82a636c76d26c8f"
+   ],
+   [
+    240,
+    "599839fde382677f"
+   ],
+   [
+    300,
+    "1cb2585ede2cf0ed"
+   ],
+   [
+    314,
+    "b6b85a94d0d32ee7"
+   ]
+  ]
+ }
+}

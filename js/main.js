@@ -101,6 +101,7 @@ const S = {
   topBonus: 0, // permanent top-speed raise from near misses (wiped on crash)
   boostStack: 0,
   boostGlow: 0,
+  supersonic: false, // latched at 250 MPH, releases below 242 (hysteresis)
   fovKick: 0,
   rollKick: 0,
   finishT: 0,
@@ -424,6 +425,7 @@ function startGame() {
   S.counts = { biscuit: 0, burger: 0, coffee: 0, gas: 0 };
   S.boostUntil = -1; S.invulnUntil = -1;
   S.shake = 0; S.elapsed = 0; S.outOfFuelTimer = 0;
+  S.supersonic = false;
 
   truck.group.position.set(0, 0, 0);
   truck.group.rotation.set(0, 0, 0);
@@ -561,6 +563,16 @@ function stepSimulation(dt) {
     S.speed += 7 * dt; // auto-cruise
   } else {
     S.speed = Math.max(26, S.speed - 3 * dt);
+  }
+
+  // Supersonic breach at 250 MPH: boom crack + toast (fx draws the bow wave)
+  const mphNow = S.speed * MPH;
+  if (!S.supersonic && mphNow >= 250) {
+    S.supersonic = true;
+    audio.sonicBoom();
+    showToast("🔥 SUPERSONIC — WELCOME TO MACH 1", 1800);
+  } else if (S.supersonic && mphNow < 242) {
+    S.supersonic = false;
   }
 
   // Steering — screen-space: the chase cam looks down +Z, so screen-right is world -X
@@ -755,7 +767,9 @@ function updateHUD(boosted) {
   elCount.burger.textContent = S.counts.burger;
   elCount.coffee.textContent = S.counts.coffee;
   elCount.gas.textContent = S.counts.gas;
-  elSpeed.innerHTML = `${Math.round(S.speed * MPH)} <span>MPH</span>`;
+  elSpeed.innerHTML = `${Math.round(S.speed * MPH)} <span>MPH</span>` +
+    (S.supersonic ? ' <span class="mach">MACH&nbsp;1+</span>' : "");
+  elSpeed.classList.toggle("sonic", S.supersonic);
   const mi = Math.max(0, (DEST_Z - S.z) / 1609);
   elDist.textContent = `HARDEE'S — ${mi.toFixed(1)} MI`;
   elFuel.style.width = `${Math.max(0, S.fuel)}%`;
@@ -828,6 +842,16 @@ if (params.has("inspect")) {
     for (let i = 0; i < 40; i++) stepSimulation(0.016);
     camera.position.set(world.curveX(S.z) + S.x * 0.55, 4.8, S.z - 9);
     camera.lookAt(world.curveX(S.z + 14), 1.6, S.z + 14);
+  } else if (which === "sonic") {
+    // Supersonic bow wave: ~313 MPH, HUD up, fx stepped so rings bloom out
+    S.z = 3000;
+    S.speed = 140;
+    S.supersonic = true;
+    const p = new THREE.Vector3(world.curveX(S.z), 0, S.z);
+    for (let i = 0; i < 30; i++) fx.update(0.05, p, world.curveTheta(S.z), 140, 1, camera);
+    camera.position.set(world.curveX(S.z) + S.x * 0.55, 4.8, S.z - 9);
+    camera.lookAt(world.curveX(S.z + 14), 1.6, S.z + 14);
+    hud.classList.remove("hidden");
   } else if (which === "finish") {
     S.z = DEST_Z - 45;
     S.speed = 60;

@@ -1,6 +1,9 @@
 // js/fx.js — boost visuals: speed lines, exhaust plume, fire-spark trail
 import * as THREE from "three";
 
+const MPH = 2.237;
+const SUPERSONIC_MPH = 250; // ≈112 m/s — only reachable with stacked boosts
+
 /* Vertical gradient: bright at v=0 (truck end), fading to nothing at v=1 */
 function makePlumeTexture() {
   const c = document.createElement("canvas");
@@ -85,6 +88,42 @@ export class BoostFX {
       this.flames.push({ sprite: s, life: 0, maxLife: 1, vy: 0, vx: 0, vz: 0 });
     }
     this._spawnAcc = 0;
+
+    // Supersonic bow wave: glowing Mach cone around the nose + boom rings
+    // shed backward once past ~250 MPH. Colors above 1 so bloom picks them up.
+    this.sonic = 0; // 0..1 supersonic intensity, recomputed each update()
+    this.coneMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0.9, 2.6, 3.4),
+      transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+      toneMapped: false, side: THREE.DoubleSide,
+    });
+    const cone = new THREE.ConeGeometry(2.4, 7, 40, 1, true);
+    this.cone = new THREE.Mesh(cone, this.coneMat);
+    this.cone.rotation.x = Math.PI / 2; // apex points forward (+Z local)
+    this.cone.position.z = -0.7;        // apex lands on the nose, body trails back
+    this.cone.frustumCulled = false;
+    this.bowGroup = new THREE.Group();
+    this.bowGroup.add(this.cone);
+    this.bowGroup.visible = false;
+    scene.add(this.bowGroup);
+
+    this.rings = [];
+    const ringGeo = new THREE.RingGeometry(0.92, 1, 48);
+    for (let i = 0; i < 12; i++) {
+      const m = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(1.1, 2.8, 3.6),
+        transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+        toneMapped: false, side: THREE.DoubleSide,
+      });
+      const r = new THREE.Mesh(ringGeo, m);
+      r.visible = false;
+      r.frustumCulled = false;
+      scene.add(r);
+      this.rings.push({ mesh: r, life: 0, str: 0 });
+    }
+    this._ringAcc = 0;
   }
 
   _newLine(anywhere) {
@@ -150,6 +189,44 @@ export class BoostFX {
     this.plume.position.z = -(len / 2 + 0.4);
     this.plumeMat.opacity = glow * (0.75 + 0.25 * Math.sin(this.time * 47));
 
+    // Supersonic bow wave: cone wraps nose→tail past 250 MPH, boom rings
+    // spawn at the nose and stay in world space, so the truck outruns them
+    const sonic = THREE.MathUtils.clamp(
+      (speed * MPH - SUPERSONIC_MPH) / 60, 0, 1); // full intensity at 310 MPH
+    this.sonic = sonic;
+    if (sonic > 0.01) {
+      this.bowGroup.visible = true;
+      this.bowGroup.position.set(truckPos.x, 0, truckPos.z);
+      this.bowGroup.rotation.y = yaw;
+      const w = 0.75 + sonic * 0.45;
+      this.cone.scale.set(w, 0.9 + sonic * 0.35, w);
+      this.coneMat.opacity =
+        sonic * (0.3 + 0.12 * Math.sin(this.time * 41)); // shock flicker
+      this._ringAcc += dt / 0.16; // one ring every ~0.16s while supersonic
+      while (this._ringAcc >= 1) {
+        this._ringAcc -= 1;
+        const r = this.rings.find((p) => p.life <= 0);
+        if (!r) break;
+        r.life = 0.9;
+        r.str = sonic;
+        r.mesh.position.set(truckPos.x + fx * 2.8, 1.3, truckPos.z + fz * 2.8);
+        r.mesh.rotation.y = yaw;
+        r.mesh.visible = true;
+      }
+    } else {
+      this.bowGroup.visible = false;
+      this._ringAcc = 0;
+    }
+    for (const r of this.rings) {
+      if (r.life <= 0) continue;
+      r.life -= dt;
+      const t = 1 - Math.max(r.life, 0) / 0.9; // birth → death
+      r.mesh.scale.setScalar(0.6 + t * 7);
+      r.mesh.material.opacity =
+        (1 - t) * (1 - t) * 0.8 * Math.max(r.str, 0.25);
+      if (r.life <= 0) r.mesh.visible = false;
+    }
+
     // Smoke puffs: puff from the stack top, rise, expand and cool to gray
     this._spawnAcc += dt * (glow > 0.4 ? 22 : 0);
     while (this._spawnAcc >= 1) {
@@ -203,6 +280,14 @@ export class BoostFX {
     for (const f of this.flames) {
       f.life = 0;
       f.sprite.visible = false;
+    }
+    this.sonic = 0;
+    this.coneMat.opacity = 0;
+    this.bowGroup.visible = false;
+    this._ringAcc = 0;
+    for (const r of this.rings) {
+      r.life = 0;
+      r.mesh.visible = false;
     }
   }
 }

@@ -1,0 +1,605 @@
+{
+ "summary": {
+  "scene": "scenes/main.scene.js",
+  "seed": 1,
+  "ticks": 720,
+  "time": 12,
+  "ended": null,
+  "wallMs": 1331,
+  "signals": [],
+  "prints": [
+   {
+    "t": 0.2,
+    "text": "MUSIC loaded: [211.6,203.7]"
+   }
+  ],
+  "scenes": [
+   {
+    "t": 0,
+    "text": "scenes/main.scene.js"
+   }
+  ],
+  "warnings": [],
+  "errors": [],
+  "dropped": 0,
+  "sounds": {},
+  "nodes": [
+   {
+    "path": "Main/Turnpike",
+    "type": "Node3D",
+    "script": "Turnpike",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "fields": {
+     "S": {
+      "mode": "playing",
+      "time": 11.8,
+      "x": 0,
+      "z": 590.615,
+      "speed": 60,
+      "steer": 0,
+      "throttle": 1,
+      "fuel": 84.396,
+      "score": 25,
+      "counts": {
+       "biscuit": 0,
+       "burger": 0,
+       "coffee": 0,
+       "gas": 0
+      },
+      "boostUntil": -1,
+      "invulnUntil": 10.8,
+      "shake": 0,
+      "elapsed": 11.8,
+      "outOfFuelTimer": 0,
+      "nearMisses": 1,
+      "topBonus": 0,
+      "boostStack": 0,
+      "boostGlow": 0.2,
+      "fovKick": 0,
+      "rollKick": 0,
+      "finishT": 0
+     },
+     "keys": {
+      "left": false,
+      "right": false,
+      "gas": true,
+      "brake": false
+     },
+     "pad": {
+      "steer": 0,
+      "gas": false,
+      "brake": false
+     },
+     "padPrev": {},
+     "padUnlocked": false,
+     "menuAngle": 0.044,
+     "toastTimer": 1000000005,
+     "boardSort": "score",
+     "lastBoard": [],
+     "lastChip": "LOCAL",
+     "lastCls": "local",
+     "world": {
+      "class": "World"
+     },
+     "truck": {
+      "group": {
+       "object": "Group"
+      },
+      "wheels": [
+       {
+        "object": "Group"
+       },
+       {
+        "object": "Group"
+       },
+       {
+        "object": "Group"
+       },
+       {
+        "object": "Group"
+       }
+      ],
+      "tailMat": {
+       "class": "MeshStandardMaterial"
+      },
+      "trimMat": {
+       "class": "MeshStandardMaterial"
+      },
+      "underLight": {
+       "object": "PointLight"
+      },
+      "glowStrip": {
+       "object": "Mesh"
+      },
+      "spots": [
+       {
+        "object": "SpotLight"
+       },
+       {
+        "object": "SpotLight"
+       }
+      ],
+      "bodyMat": {
+       "class": "MeshStandardMaterial"
+      }
+     },
+     "traffic": {
+      "class": "Traffic"
+     },
+     "pickups": {
+      "class": "Pickups"
+     },
+     "fx": {
+      "class": "BoostFX"
+     },
+     "audio": {
+      "class": "AudioEngine"
+     },
+     "lyricHUD": {
+      "class": "LyricHUD"
+     },
+     "cam": {
+      "object": "PerspectiveCamera"
+     },
+     "hud": {
+      "class": "HTMLDivElement"
+     },
+     "overlay": {
+      "class": "HTMLDivElement"
+     },
+     "elScore": {
+      "class": "HTMLDivElement"
+     },
+     "elSpeed": {
+      "class": "HTMLDivElement"
+     },
+     "elDist": {
+      "class": "HTMLDivElement"
+     },
+     "elFuel": {
+      "class": "HTMLDivElement"
+     },
+     "elFuelLabel": {
+      "class": "HTMLDivElement"
+     },
+     "elToast": {
+      "class": "HTMLDivElement"
+     },
+     "elBoost": {
+      "class": "HTMLDivElement"
+     },
+     "elCount": {
+      "biscuit": {
+       "class": "HTMLSpanElement"
+      },
+      "burger": {
+       "class": "HTMLSpanElement"
+      },
+      "coffee": {
+       "class": "HTMLSpanElement"
+      },
+      "gas": {
+       "class": "HTMLSpanElement"
+      }
+     }
+    }
+   }
+  ],
+  "repeated": {},
+  "camera": {
+   "source": "raw",
+   "name": "",
+   "path": "Main/Turnpike",
+   "type": "PerspectiveCamera",
+   "position": [
+    -11.411,
+    5.311,
+    583.403
+   ]
+  },
+  "lights": {
+   "raw": 7,
+   "rig": false
+  },
+  "cleanup": {
+   "timers": 0,
+   "listeners": 0,
+   "signals": 0,
+   "sceneObjects": 0,
+   "elements": 0,
+   "hudRestores": 0,
+   "sceneTimers": 0
+  },
+  "groups": {},
+  "samples": [
+   {
+    "t": 0,
+    "values": {
+     "Turnpike.S.z": 0,
+     "Turnpike.S.speed": 0,
+     "Turnpike.S.fuel": 100,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 0.5,
+    "values": {
+     "Turnpike.S.z": 5.133,
+     "Turnpike.S.speed": 18.1,
+     "Turnpike.S.fuel": 99.867,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 1,
+    "values": {
+     "Turnpike.S.z": 16.12,
+     "Turnpike.S.speed": 25.6,
+     "Turnpike.S.fuel": 99.318,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 1.5,
+    "values": {
+     "Turnpike.S.z": 30.858,
+     "Turnpike.S.speed": 33.1,
+     "Turnpike.S.fuel": 98.737,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 2,
+    "values": {
+     "Turnpike.S.z": 49.345,
+     "Turnpike.S.speed": 40.6,
+     "Turnpike.S.fuel": 98.124,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 2.5,
+    "values": {
+     "Turnpike.S.z": 71.583,
+     "Turnpike.S.speed": 48.1,
+     "Turnpike.S.fuel": 97.479,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 3,
+    "values": {
+     "Turnpike.S.z": 97.57,
+     "Turnpike.S.speed": 55.6,
+     "Turnpike.S.fuel": 96.802,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 3.5,
+    "values": {
+     "Turnpike.S.z": 126.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 96.095,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 4,
+    "values": {
+     "Turnpike.S.z": 156.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 95.384,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 4.5,
+    "values": {
+     "Turnpike.S.z": 186.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 94.672,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 5,
+    "values": {
+     "Turnpike.S.z": 216.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 93.961,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 5.5,
+    "values": {
+     "Turnpike.S.z": 246.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 93.249,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 6,
+    "values": {
+     "Turnpike.S.z": 276.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 92.538,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 6.5,
+    "values": {
+     "Turnpike.S.z": 306.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 91.826,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 7,
+    "values": {
+     "Turnpike.S.z": 336.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 91.115,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 7.5,
+    "values": {
+     "Turnpike.S.z": 366.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 90.403,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 8,
+    "values": {
+     "Turnpike.S.z": 396.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 89.691,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 8.5,
+    "values": {
+     "Turnpike.S.z": 426.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 88.98,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 9,
+    "values": {
+     "Turnpike.S.z": 456.961,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 88.268,
+     "Turnpike.S.score": 0
+    }
+   },
+   {
+    "t": 9.5,
+    "values": {
+     "Turnpike.S.z": 483.755,
+     "Turnpike.S.speed": 23.9,
+     "Turnpike.S.fuel": 87.584,
+     "Turnpike.S.score": 25
+    }
+   },
+   {
+    "t": 10,
+    "values": {
+     "Turnpike.S.z": 497.643,
+     "Turnpike.S.speed": 31.4,
+     "Turnpike.S.fuel": 87.011,
+     "Turnpike.S.score": 25
+    }
+   },
+   {
+    "t": 10.5,
+    "values": {
+     "Turnpike.S.z": 515.28,
+     "Turnpike.S.speed": 38.9,
+     "Turnpike.S.fuel": 86.405,
+     "Turnpike.S.score": 25
+    }
+   },
+   {
+    "t": 11,
+    "values": {
+     "Turnpike.S.z": 536.668,
+     "Turnpike.S.speed": 46.4,
+     "Turnpike.S.fuel": 85.767,
+     "Turnpike.S.score": 25
+    }
+   },
+   {
+    "t": 11.5,
+    "values": {
+     "Turnpike.S.z": 561.805,
+     "Turnpike.S.speed": 53.9,
+     "Turnpike.S.fuel": 85.097,
+     "Turnpike.S.score": 25
+    }
+   },
+   {
+    "t": 12,
+    "values": {
+     "Turnpike.S.z": 590.615,
+     "Turnpike.S.speed": 60,
+     "Turnpike.S.fuel": 84.396,
+     "Turnpike.S.score": 25
+    }
+   }
+  ],
+  "perf": {
+   "ticks": 719,
+   "avgTickMs": 0.3602225313763625,
+   "avgScriptMs": 0.27816411666313035,
+   "avgPhysicsMs": 0.08150208649200923,
+   "maxTickMs": 3.2999999970197678,
+   "maxTickAt": 0.21666666666666667,
+   "firstTickMs": 46.099999994039536,
+   "nodes": 3,
+   "bodies": 0,
+   "instances": 0
+  },
+  "render": null,
+  "frames": null,
+  "ui": {
+   "#tp": "NEAR MISS ×1 INTRO Somebody said, “Man, where we gonna eat?” 25 🍪 0 🍔 0 ☕ 0 ⛽ …",
+   "#hud": "NEAR MISS ×1 INTRO Somebody said, “Man, where we gonna eat?” 25 🍪 0 🍔 0 ☕ 0 ⛽ …",
+   "#nearPanel": "NEAR MISS ×1",
+   "#lyricPanel": "INTRO Somebody said, “Man, where we gonna eat?”",
+   "#lyricTag": "INTRO",
+   "#lyricLine": "Somebody said, “Man, where we gonna eat?”",
+   "#scorePanel": "25 🍪 0 🍔 0 ☕ 0 ⛽ 0",
+   "#score": "25",
+   "#counts": "🍪 0 🍔 0 ☕ 0 ⛽ 0",
+   "#cBiscuit": "0",
+   "#cBurger": "0",
+   "#cCoffee": "0",
+   "#cGas": "0",
+   "#fuelWrap": "TANK",
+   "#fuelLabel": "TANK",
+   "#drivePanel": "134 MPH HARDEE'S — 5.2 MI",
+   "#speed": "134 MPH",
+   "#distance": "HARDEE'S — 5.2 MI",
+   "#toast": "💥 WOAH — EASY ON THE BUMPER"
+  },
+  "held": {
+   "gas": 1
+  }
+ },
+ "events": [
+  {
+   "tick": 0,
+   "t": 0,
+   "kind": "scene",
+   "text": "scenes/main.scene.js"
+  },
+  {
+   "tick": 12,
+   "t": 0.2,
+   "kind": "print",
+   "text": "MUSIC loaded: [211.6,203.7]",
+   "fromConsole": true
+  }
+ ],
+ "recording": {
+  "format": 1,
+  "game": "Hardee's by the Turnpike",
+  "scene": "scenes/main.scene.js",
+  "seed": 1,
+  "tickRate": 60,
+  "ticks": 720,
+  "input": [
+   [
+    12,
+    "pointer:x",
+    0.5
+   ],
+   [
+    12,
+    "pointer:y",
+    0.8444
+   ],
+   [
+    12,
+    "pointer:down",
+    0
+   ],
+   [
+    12,
+    "pointer:up",
+    0
+   ],
+   [
+    12,
+    "pointer:click",
+    0
+   ],
+   [
+    12,
+    "io",
+    4
+   ],
+   [
+    30,
+    "key:ArrowUp",
+    1
+   ],
+   [
+    30,
+    "gas",
+    1
+   ]
+  ],
+  "harness": 1,
+  "io": true,
+  "hashes": [
+   [
+    60,
+    "7da1406902c02d7b"
+   ],
+   [
+    120,
+    "f4a17b1b506198b1"
+   ],
+   [
+    180,
+    "5c281214adea3918"
+   ],
+   [
+    240,
+    "126b0b1e3e82638b"
+   ],
+   [
+    300,
+    "595d392324466f2d"
+   ],
+   [
+    360,
+    "f584f292799ba4f0"
+   ],
+   [
+    420,
+    "222b1ec603bb4fa4"
+   ],
+   [
+    480,
+    "1c5b3f8c584f9e52"
+   ],
+   [
+    540,
+    "6278817d882643c9"
+   ],
+   [
+    600,
+    "a4619364a8909c11"
+   ],
+   [
+    660,
+    "9aabedbcd6897b86"
+   ],
+   [
+    720,
+    "42a1689da8b314ea"
+   ],
+   [
+    720,
+    "42a1689da8b314ea"
+   ]
+  ]
+ }
+}

@@ -139,6 +139,15 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 #speed span { font-size: 13px; letter-spacing: 2px; color: #9fdcff; }
+#speed.sonic {
+  color: #fff;
+  text-shadow: 0 0 18px rgba(190,245,255,1), 0 0 36px rgba(0,229,255,.9);
+}
+#speed .mach {
+  font-size: 12px; letter-spacing: 3px; color: #ffffff;
+  text-shadow: 0 0 10px rgba(255,255,255,.95);
+  animation: pulse .4s infinite alternate;
+}
 #distance {
   font-size: 14px; color: #ffd9a0; margin-top: 2px;
   text-shadow: 0 0 8px rgba(255,196,0,.6);
